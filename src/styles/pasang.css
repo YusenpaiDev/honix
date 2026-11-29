@@ -1,0 +1,31 @@
+/* Pasang aplikasi (PWA) — sheet panduan + kartu Beranda. Kartu numpang gaya
+   kartu Discord (.dc-*), di sini cuma ikon & tombolnya. */
+
+.beranda-v2 .psg-ajak-ikon { flex-shrink: 0; width: 52px; height: 52px; border-radius: 14px; box-shadow: 0 0 0 1px rgba(255,255,255,.08); }
+.beranda-v2 .psg-ajak .dc-gabung { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+
+.rbk .sheet.psg { width: 440px; text-align: left; }
+.rbk .sheet.psg :is(p, li, small, b) { text-align: left; }
+.rbk .psg-h { display: flex; align-items: center; gap: 12px; }
+.rbk .psg-ikon { width: 44px; height: 44px; border-radius: 12px; flex-shrink: 0; box-shadow: 0 0 0 1px rgba(255,255,255,.08); }
+.rbk .psg-h h2 { flex: 1; font-size: 20px; text-align: left; line-height: 1.25; }
+.rbk .psg-x { width: 36px; height: 36px; margin: -6px -8px 0 0; border-radius: 10px; display: grid; place-items: center; color: var(--dim); background: none; border: 0; cursor: pointer; align-self: flex-start; }
+.rbk .psg-x:hover, .rbk .psg-x:focus-visible { color: var(--text); background: rgba(255,255,255,.05); }
+.rbk .psg-p { font-size: 13.5px; color: var(--muted); line-height: 1.55; margin-top: 14px; text-wrap: pretty; }
+.rbk .psg-hint { font-size: 12.5px; color: var(--dim); line-height: 1.5; margin-top: 12px; text-wrap: pretty; }
+
+.rbk .psg-l { list-style: none; margin: 16px 0 0; padding: 0; display: grid; gap: 8px; }
+.rbk .psg-l li { display: grid; grid-template-columns: 30px minmax(0,1fr); gap: 12px; align-items: start; padding: 12px 14px; border-radius: 14px; background: var(--surface-2); border: 1px solid var(--line); }
+.rbk .psg-n { width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; font-size: 13px; font-weight: 700; background: rgba(221,65,36,.16); color: var(--pt); box-shadow: inset 0 0 0 1px rgba(221,65,36,.4); }
+.rbk .psg-l b { display: block; font-size: 14px; font-weight: 600; line-height: 1.35; }
+.rbk .psg-l small { display: block; font-size: 12.5px; color: var(--muted); margin-top: 3px; line-height: 1.45; }
+
+.rbk .psg-link { display: flex; align-items: center; gap: 10px; margin-top: 14px; padding: 8px 8px 8px 14px; border-radius: 14px; background: var(--surface-2); border: 1px solid var(--line); }
+.rbk .psg-link span { flex: 1; font-weight: 600; font-size: 14px; }
+.rbk .psg-link .btn { min-height: 40px; }
+
+.rbk .psg-oke { width: 100%; min-height: 46px; margin-top: 18px; }
+
+@media (max-width: 767px) {
+  .rbk .sheet.psg { width: 100%; }
+}
