@@ -30,6 +30,8 @@ export interface StatusPasang {
   bisaLangsung: boolean;
   /** Kartu Beranda udah ditutup. */
   ditutup: boolean;
+  /** Lagi nunggu Chrome/Edge siap nawarin pasang (habis tombol diklik). */
+  nunggu: boolean;
 }
 
 const K_TUTUP = "honix:pasang-tutup";
@@ -41,12 +43,13 @@ const tulis = (k: string, on: boolean) => {
 };
 
 let tunda: PromptPasang | null = null;
+let nunggu = false;
 let cache: StatusPasang | null = null;
 const pendengar = new Set<() => void>();
 const kabar = () => { cache = null; pendengar.forEach(f => f()); };
 
 const SERVER: StatusPasang = {
-  siap: false, perangkat: "desktop", diAplikasi: false, pernahPasang: false, bisaLangsung: false, ditutup: true,
+  siap: false, perangkat: "desktop", diAplikasi: false, pernahPasang: false, bisaLangsung: false, ditutup: true, nunggu: false,
 };
 
 function hitung(): StatusPasang {
@@ -58,6 +61,7 @@ function hitung(): StatusPasang {
     pernahPasang: baca(K_PASANG),
     bisaLangsung: !!tunda,
     ditutup: baca(K_TUTUP),
+    nunggu,
   };
 }
 
@@ -84,8 +88,35 @@ export function useStatusPasang(): StatusPasang {
 
 export function tutupKartuPasang() { tulis(K_TUTUP, true); kabar(); }
 
-/** Munculin dialog pasang bawaan browser. `null` = browser gak ngasih (pakai panduan). */
-export async function pasangLangsung(): Promise<"accepted" | "dismissed" | null> {
+/* Chrome/Edge kadang belum ngasih izin pasang pas tombol diklik (baru buka
+   halaman) — klik itu sendiri bikin dia siap. Tunggu sebentar biar tetap
+   sekali klik; prompt() masih boleh selama gestur kliknya belum basi (±5 dtk). */
+function tungguSiap(ms: number): Promise<void> {
+  return new Promise(r => {
+    if (tunda) return r();
+    const t = setTimeout(r, ms);
+    addEventListener("beforeinstallprompt", () => { clearTimeout(t); setTimeout(r, 0); }, { once: true });
+  });
+}
+
+/** Browser yang (mungkin) bisa pasang sekali klik: Chrome/Edge dkk di Android & laptop. */
+const bisaSekaliKlik = () => {
+  const n = navigator;
+  const p = deteksiPerangkat(n.userAgent, n.platform, n.maxTouchPoints);
+  return p === "android" || p === "desktop";
+};
+
+/**
+ * Munculin dialog pasang bawaan browser. `null` = browser gak ngasih (pakai panduan),
+ * `"sibuk"` = masih nunggu dari klik sebelumnya.
+ */
+export async function pasangLangsung(): Promise<"accepted" | "dismissed" | "sibuk" | null> {
+  if (nunggu) return "sibuk";
+  if (!tunda && bisaSekaliKlik()) {
+    nunggu = true; kabar();
+    await tungguSiap(3500);
+    nunggu = false; kabar();
+  }
   const p = tunda;
   if (!p) return null;
   tunda = null;                       // prompt cuma bisa dipakai sekali

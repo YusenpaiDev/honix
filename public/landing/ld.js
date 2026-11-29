@@ -5,7 +5,9 @@ const q=new URLSearchParams(location.search);
 /* ---------- device detection (prod) — demo bisa override pakai ?dev= ---------- */
 function detect(){const ua=navigator.userAgent;const ios=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
  if(ios){const inApp=/CriOS|FxiOS|EdgiOS|Instagram|FBAN|FBAV|TikTok|musical_ly|Line\/|GSA\//.test(ua);return inApp?'iosother':'ios'}
- return /Android/.test(ua)?'android':'desktop'}
+ if(/Android/.test(ua))return 'android';
+ /* Safari di Mac gak punya pasang sekali klik — cuma File → Tambahkan ke Dock. */
+ return /Macintosh/.test(ua)&&/Safari\//.test(ua)&&!/Chrome|Chromium|Edg\/|Firefox|OPR\//.test(ua)?'macsafari':'desktop'}
 const masuk=/(^|;\s*)sb-[^=;]+-auth-token(\.0)?=/.test(document.cookie);
 const st={dev:q.get('dev')||detect(),inst:q.get('inst')==='1'||matchMedia('(display-mode: standalone)').matches||navigator.standalone===true,login:masuk,price:q.get('price')||'u',testi:q.get('testi')==='1',faq:q.get('faq')==='1'};
 let deferred=null;
@@ -66,11 +68,12 @@ drawCh();
 $('#tg').addEventListener('click',e=>{const b=e.target.closest('button');if(b){st.price=b.dataset.p;render()}});
 /* ---------- install ---------- */
 const ic=(id)=>`<svg><use href="#${id}"></use></svg>`;
-function instLabel(){return st.inst?['Buka aplikasi','i-open']:st.dev==='ios'?['Pasang di iPhone','i-inst']:['Pasang aplikasi','i-inst']}
+function instLabel(){return st.inst?['Buka aplikasi','i-open']:st.dev==='ios'?['Pasang di iPhone','i-inst']:st.dev==='macsafari'?['Pasang di Mac','i-inst']:['Pasang aplikasi','i-inst']}
 function icCard(){const I='<img src="/icons/icon-192.png" alt="">';
  if(st.inst)return `${I}<div class="ic-t"><b>Honix udah terpasang</b><span class="ic-ok">✓ Buka dari ikon Honix di layar utama</span></div><button class="btn btn-p" data-install="">${ic('i-open')}Buka aplikasi</button>`;
  if(st.dev==='ios')return `${I}<div class="ic-t"><b>Pasang di iPhone / iPad</b><span>Lewat Safari, 3 langkah</span></div><button class="btn btn-p" data-install="">${ic('i-share')}Lihat caranya</button>`;
  if(st.dev==='iosother')return `${I}<div class="ic-t"><b>Buka di Safari dulu ya</b><span>Browser di dalam aplikasi ini gak bisa masang Honix</span></div><button class="btn btn-p" data-install="">${ic('i-copy')}Salin link</button>`;
+ if(st.dev==='macsafari')return `${I}<div class="ic-t"><b>Pasang di Mac</b><span>Sekali klik di Chrome / Edge, atau lewat menu Safari</span></div><button class="btn btn-p" data-install="">Lihat caranya</button>`;
  if(st.dev==='other')return `${I}<div class="ic-t"><b>Pasang dari menu browser</b><span>Browser ini gak punya tombol pasang otomatis</span></div><button class="btn btn-p" data-install="">Lihat caranya</button>`;
  return `${I}<div class="ic-t"><b>Honix JLPT</b><span>honixjlpt.com · ${st.dev==='android'?'buat HP Android':'buat laptop (Chrome / Edge)'}</span></div><button class="btn btn-p" data-install="">${ic('i-inst')}Pasang aplikasi</button>`}
 const ov=$('#ov'),shc=$('#shc'),bp=$('#bp');
@@ -89,11 +92,23 @@ iosother:()=>`<div class="sh-h">Buka di Safari dulu ya</div><p class="sh-p">Kamu
 other:()=>`<div class="sh-h">Pasang dari menu browser</div><p class="sh-p">Browser ini gak punya tombol pasang otomatis, tapi tetap bisa lewat menu.</p>
 <ol class="ios"><li><b>Buka menu ⋮ browser</b><small>Biasanya di pojok kanan atas.</small></li><li><b>Pilih "Pasang aplikasi"</b><small>Di beberapa browser namanya "Tambahkan ke layar utama".</small></li></ol>
 <div class="sh-a"><button class="btn btn-p btn-w" data-close="">Oke</button></div><p class="hint">Paling lancar pakai Chrome atau Edge.</p>`,
+macsafari:()=>`<div class="sh-h">Pasang Honix di Mac</div><p class="sh-p">Safari gak ngizinin pasang sekali klik. Mau sekali klik? Buka honixjlpt.com di <b>Chrome</b> atau <b>Edge</b>, terus tekan Pasang aplikasi.</p>
+<div class="link"><span>honixjlpt.com</span><button class="btn btn-p" data-copy="">${ic('i-copy')}Salin link</button></div>
+<p class="sh-p">Atau tetap pakai Safari:</p>
+<ol class="ios"><li><b>Klik File di bar menu atas</b><small>Pastikan jendela Safari yang buka Honix lagi aktif.</small></li><li><b>Pilih "Tambahkan ke Dock"</b><small>Butuh macOS Sonoma (14) atau lebih baru.</small></li><li><b>Klik Tambahkan</b><small>Honix muncul di Dock &amp; Launchpad, kebuka di jendela sendiri.</small></li></ol>
+<div class="sh-a"><button class="btn btn-p btn-w" data-close="">Oke</button></div>`,
 ok:()=>`<div class="ok-c"><img class="sh-hx" src="/honix/01-senang.png" alt=""><div class="sh-h">Honix udah terpasang!</div><p class="sh-p">${st.dev==='android'?'Ikonnya udah ada di layar utama HP kamu.':'Ikonnya ada di menu aplikasi atau dock. Bisa langsung kamu buka.'}</p>
 <div class="sh-a"><button class="btn btn-p btn-w" data-act="open">${ic('i-open')}Buka aplikasi</button><button class="btn btn-g btn-w" data-close="">Nanti aja</button></div></div>`};
+/* Chrome/Edge kadang belum ngasih izin pasang pas tombol diklik (baru buka
+   halaman) — klik itu sendiri bikin dia siap. Tunggu sebentar biar tetap
+   sekali klik; prompt() masih boleh selama gestur kliknya belum basi (±5 dtk). */
+const tungguSiap=ms=>new Promise(r=>{if(deferred)return r();const t=setTimeout(r,ms);addEventListener('beforeinstallprompt',()=>{clearTimeout(t);setTimeout(r,0)},{once:true})});
+let nunggu=false;
 async function install(){
  if(st.inst)return act('open');
- if(st.dev==='ios'||st.dev==='iosother'||st.dev==='other')return sheet(SH[st.dev]());
+ if(st.dev==='ios'||st.dev==='iosother'||st.dev==='other'||st.dev==='macsafari')return sheet(SH[st.dev]());
+ if(nunggu)return;
+ if(!deferred){nunggu=true;say('Nyiapin pemasangan…');await tungguSiap(3500);nunggu=false}
  if(deferred){deferred.prompt();const r=await deferred.userChoice;deferred=null;if(r.outcome==='accepted'){st.inst=true;render();sheet(SH.ok())}return}
  sheet(SH.other())}
 ov.addEventListener('click',e=>{if(e.target===ov||e.target.closest('[data-close]'))close();const c=e.target.closest('[data-copy]');if(c){navigator.clipboard?.writeText('https://www.honixjlpt.com').catch(()=>{});c.innerHTML='✓ Disalin';c.classList.replace('btn-p','btn-s')}});
