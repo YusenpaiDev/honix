@@ -229,7 +229,7 @@ export function UserBar({
                 <Link href="/langganan" className="nav-item" onClick={() => setAccountOpen(false)}>
                   <CreditCard size={18} aria-hidden /> Langganan
                 </Link>
-                {/* HP gak punya menu "Lainnya" lagi — keluar akun lewat sini. */}
+                {/* Keluar juga ada di menu "Lainnya" (HP). */}
                 <TombolKeluar />
               </nav>
             </>
