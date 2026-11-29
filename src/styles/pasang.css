@@ -29,3 +29,4 @@
 @media (max-width: 767px) {
   .rbk .sheet.psg { width: 100%; }
 }
+.rbk .psg-p b { color: var(--text); font-weight: 600; }

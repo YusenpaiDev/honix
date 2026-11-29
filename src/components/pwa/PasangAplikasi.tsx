@@ -89,13 +89,14 @@ function panduan(p: Perangkat): { judul: string; isi: ReactNode } {
     case "macsafari": return {
       judul: "Pasang Honix di Mac",
       isi: <>
-        <p className="psg-p">Safari gak punya tombol pasang otomatis, tapi bisa lewat menu.</p>
+        <p className="psg-p">Safari gak ngizinin pasang sekali klik. Mau sekali klik? Buka honixjlpt.com di <b>Chrome</b> atau <b>Edge</b>, terus tekan Pasang aplikasi.</p>
+        <SalinLink />
+        <p className="psg-p">Atau tetap pakai Safari:</p>
         <Langkah items={[
           ["Klik File di bar menu atas", "Pastikan jendela Safari yang lagi buka Honix yang aktif."],
           ["Pilih “Tambahkan ke Dock”", "Butuh macOS Sonoma (14) atau lebih baru."],
           ["Klik Tambahkan", "Honix muncul di Dock & Launchpad, kebuka di jendela sendiri."],
         ]} />
-        <p className="psg-hint">macOS lama? Buka honixjlpt.com di Chrome atau Edge, lalu tekan Pasang.</p>
       </>,
     };
     case "android": return {
@@ -191,7 +192,7 @@ export function KartuPasang({ letak }: { letak: "samping" | "kolom" }) {
         </div>
       </div>
       <button type="button" className="btn btn-p sm dc-gabung" onClick={() => { void bukaPasang(); }}>
-        <Download size={15} aria-hidden="true" /> {panduanSaja ? "Lihat caranya" : "Pasang sekarang"}
+        <Download size={15} aria-hidden="true" /> {s.nunggu ? "Nyiapin…" : panduanSaja ? "Lihat caranya" : "Pasang sekarang"}
       </button>
     </div>
   );
@@ -204,7 +205,7 @@ export function ItemPasang({ className = "nav-item", sebelum }: { className?: st
   return (
     <button type="button" className={`${className} nav-pasang`} onClick={() => { sebelum?.(); void bukaPasang(); }}>
       <Download className="nav-item-icon" size={20} aria-hidden="true" />
-      <span className="nav-item-label">Pasang aplikasi</span>
+      <span className="nav-item-label">{s.nunggu ? "Nyiapin…" : "Pasang aplikasi"}</span>
     </button>
   );
 }
