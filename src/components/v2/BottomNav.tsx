@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { Home, BookOpen, BookA, BarChart3, Menu, Settings, CreditCard, X } from "lucide-react";
 import { IkonBankSoal } from "./IkonBankSoal";
 import { TombolKeluar } from "./TombolKeluar";
+import { ItemPasang } from "@/components/pwa/PasangAplikasi";
 import { navAktif } from "@/lib/nav-aktif";
 
 /* Nav HP: 4 menu + "Lainnya". Materi di tengah jadi tombol bulat yang naik —
@@ -166,6 +167,7 @@ function MobileNav({ pathname }: { pathname: string }) {
               </Link>
             );
           })}
+          <ItemPasang sebelum={() => setOpen(false)} />
           <TombolKeluar />
         </nav>
       </dialog>

@@ -28,6 +28,8 @@ import { honixSrc } from "@/lib/honix-pose";
 import { mulaiTur } from "@/lib/honix-tur";
 import { bukaCaraBelajar } from "@/components/alur/CaraBelajar";
 import { PasangPengingat } from "@/components/alur/PasangPengingat";
+import { bukaPasang } from "@/components/pwa/PasangAplikasi";
+import { useStatusPasang } from "@/lib/pasang-aplikasi";
 import { LabelDisiapkan } from "@/components/rencana/LabelDisiapkan";
 import { JanjiBelajar } from "@/components/rencana/JanjiBelajar";
 import { fiturLive } from "@/lib/kurikulum-config";
@@ -427,11 +429,22 @@ function Tutorial({ kabari }: { kabari: (t: string) => void }) {
   return (
     <div className="rows">
       <Baris t="Cara belajar di Honix" d="5 tahap dari belajar sampai ujian, versi singkat" kanan={<button type="button" className="btn btn-g" onClick={bukaCaraBelajar}>Buka</button>} />
+      <BarisPasang />
       <Baris t="Tur Honix" d="7 langkah keliling app, ±1 menit" kanan={<button type="button" className="btn btn-g" onClick={mulaiTur}>Mulai tur</button>} />
       <Baris cls="wrap" t="Penjelasan pertama kali" d={`${dilihat} dari 5 udah kamu lihat · muncul sekali per fitur`}
         kanan={<button type="button" className="btn btn-g" onClick={tampilLagi} disabled={!dilihat}>Tampilkan lagi</button>} />
     </div>
   );
+}
+
+/* Pasang Honix sebagai aplikasi (PWA) — panduannya sama kayak di landing. */
+function BarisPasang() {
+  const s = useStatusPasang();
+  if (!s.siap) return null;
+  return s.diAplikasi
+    ? <Baris t="Aplikasi Honix" d="✓ Kamu lagi buka Honix sebagai aplikasi" />
+    : <Baris cls="wrap" t="Pasang aplikasi" d="Ikon Honix di layar utama HP atau Dock laptop, kebuka kayak aplikasi. Gratis, tanpa Play Store."
+        kanan={<button type="button" className="btn btn-g" onClick={() => { void bukaPasang(); }}>Pasang</button>} />;
 }
 
 /* ── Komunitas ── */

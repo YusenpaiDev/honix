@@ -12,6 +12,7 @@ import { useKomunitas } from "@/lib/use-komunitas";
 import { honixSrc } from "@/lib/honix-pose";
 import { bukaCaraBelajar } from "@/components/alur/CaraBelajar";
 import { TombolKeluar } from "./TombolKeluar";
+import { ItemPasang } from "@/components/pwa/PasangAplikasi";
 import "@/styles/alur.css";
 
 interface UserBarProps {
@@ -229,6 +230,7 @@ export function UserBar({
                 <Link href="/langganan" className="nav-item" onClick={() => setAccountOpen(false)}>
                   <CreditCard size={18} aria-hidden /> Langganan
                 </Link>
+                <ItemPasang sebelum={() => setAccountOpen(false)} />
                 {/* Keluar juga ada di menu "Lainnya" (HP). */}
                 <TombolKeluar />
               </nav>

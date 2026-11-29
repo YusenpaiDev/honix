@@ -18,6 +18,7 @@ import { KalenderMini } from "@/components/rencana/KalenderMini";
 import { MisiHarian } from "@/components/rencana/MisiHarian";
 import { KilatHarian } from "@/components/beranda/KilatHarian";
 import { AjakanDiscord } from "@/components/beranda/AjakanDiscord";
+import { KartuPasang } from "@/components/pwa/PasangAplikasi";
 import { bukaCaraBelajar } from "@/components/alur/CaraBelajar";
 import "@/styles/alur.css";
 import { PerkiraanMini, type SesiSkor } from "@/components/kurikulum/Perkiraan";
@@ -604,6 +605,7 @@ export default function Home() {
                 ? <MisiHarian level={stats.targetLevel} rekorStreak={stats.rekor} sesi={semuaSesi} />
                 : <div className="rbk rbk-misi"><div className="card misi" aria-busy="true" /></div>}
               {/* Ajakan Discord versi HP/tablet — sidebar turun ke bawah di ≤1000px. */}
+              <KartuPasang letak="kolom" />
               <AjakanDiscord letak="kolom" />
               {/* kanji + quiz */}
               <div className="bv-duo">
@@ -673,6 +675,7 @@ export default function Home() {
                 </div>
               </div>
 
+              <KartuPasang letak="samping" />
               <AjakanDiscord letak="samping" />
 
               <div className="bv-scard card">
