@@ -148,7 +148,7 @@ const COMPARE: GrupBanding[] = [
 ];
 
 /* Kontak resmi — diteruskan ke email owner (ImprovMX). Sama kayak di landing & halaman legal. */
-const KONTAK_SUPPORT = "support@honixjlpt.com";
+const KONTAK_SUPPORT = "honixjlpt@gmail.com";
 
 const FAQ = [
   { q: "Gimana cara bayarnya?",

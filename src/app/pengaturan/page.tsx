@@ -454,7 +454,7 @@ function Komunitas() {
       <Baris cls="wrap" t="Discord Honix" d="Tanya soal, bahas latihan, dan kenalan sama sesama pejuang JLPT. Gratis buat semua."
         kanan={<a className="btn btn-p" href={DISCORD_INVITE} target="_blank" rel="noopener noreferrer">Gabung Discord ↗</a>} />
       <Baris cls="wrap" t="Urusan akun & pembayaran" d="Yang menyangkut data pribadi lewat email aja, jangan di Discord"
-        kanan={<a className="btn btn-g" href="mailto:support@honixjlpt.com">Email support</a>} />
+        kanan={<a className="btn btn-g" href="mailto:honixjlpt@gmail.com">Email support</a>} />
     </div>
   );
 }
@@ -541,8 +541,8 @@ function Data({ kabari }: { kabari: (t: string) => void }) {
         kanan={<button type="button" className="btn btn-g" onClick={() => ekspor("catatan")} disabled={sibuk !== null}>{sibuk === "catatan" ? "Nyiapin…" : "Unduh"}</button>} />
       <Baris cls="wrap" t="Dokumen" d="Cara kami nyimpen & makai datamu"
         kanan={<span className="aksi"><Link className="btn btn-q" href="/privasi">Kebijakan Privasi</Link><Link className="btn btn-q" href="/syarat">Syarat & Ketentuan</Link></span>} />
-      <Baris cls="wrap" t="Bantuan" d="support@honixjlpt.com, atau tanya bareng di Discord Honix"
-        kanan={<span className="aksi"><a className="btn btn-q" href="mailto:support@honixjlpt.com">Email</a><a className="btn btn-q" href={DISCORD_INVITE} target="_blank" rel="noopener noreferrer">Discord ↗</a></span>} />
+      <Baris cls="wrap" t="Bantuan" d="honixjlpt@gmail.com, atau tanya bareng di Discord Honix"
+        kanan={<span className="aksi"><a className="btn btn-q" href="mailto:honixjlpt@gmail.com">Email</a><a className="btn btn-q" href={DISCORD_INVITE} target="_blank" rel="noopener noreferrer">Discord ↗</a></span>} />
     </div>
   );
 }
