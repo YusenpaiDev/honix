@@ -15,6 +15,25 @@ const nextConfig: NextConfig = {
       { source: "/syarat", destination: "/terms-and-conditions", permanent: true },
     ];
   },
+  /* Header keamanan semua halaman (Sucuri SiteCheck, Des 2026).
+     CSP sengaja minimal: cuma larang dibingkai situs lain (clickjacking),
+     plugin, & <base> asing. Aturan script-src penuh gak dipasang — gampang
+     ngerusak iPaymu, Supabase, font, & Vercel Analytics. */
+  async headers() {
+    return [
+      {
+        source: "/:path*",
+        headers: [
+          { key: "Content-Security-Policy", value: "frame-ancestors 'none'; object-src 'none'; base-uri 'self'" },
+          { key: "X-Frame-Options", value: "DENY" },
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+          /* Kamera tetap boleh buat halaman sendiri (input foto); mikrofon & lokasi gak dipakai. */
+          { key: "Permissions-Policy", value: "camera=(self), microphone=(), geolocation=()" },
+        ],
+      },
+    ];
+  },
   /* Landing & halaman legal = HTML statis dari handoff (public/landing/). Landing
      sendiri dipasang di "/" lewat proxy.ts (cuma buat yang belum login). */
   async rewrites() {
