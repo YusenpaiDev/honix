@@ -38,10 +38,13 @@ export function NavRail() {
   return (
     <nav className="nav-rail" aria-label="Navigasi utama">
       <Link href="/" className="nav-brand">
-        <div className="nav-brand-mark">先</div>
+        <div className="nav-brand-mark">
+          {/* eslint-disable-next-line @next/next/no-img-element -- ikon statis kecil */}
+          <img src="/icons/icon-192.png" alt="" width={36} height={36} />
+        </div>
         <div className="nav-brand-text">
           <span className="nav-brand-name">Honix</span>
-          <span className="nav-brand-tag">JLPT · AI</span>
+          <span className="nav-brand-tag">Belajar JLPT</span>
         </div>
       </Link>
 
