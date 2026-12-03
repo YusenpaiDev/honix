@@ -22,7 +22,11 @@ export function HalamanLegal({ judul, jp, ringkas, bagian, lain }: {
   return (
     <div className="lgl">
       <header className="lgl-top">
-        <Link href="/" className="lgl-brand"><span className="lgl-mark">先</span>Honix JLPT</Link>
+        <Link href="/" className="lgl-brand"><span className="lgl-mark">
+          {/* eslint-disable-next-line @next/next/no-img-element -- ikon statis kecil */}
+          <img src="/icons/icon-192.png" alt="" width={34} height={34} />
+        </span>
+        Honix JLPT</Link>
         <Link href={lain.href} className="lgl-lain">{lain.label} →</Link>
       </header>
 

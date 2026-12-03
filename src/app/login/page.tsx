@@ -125,10 +125,13 @@ export default function Login() {
       <div className="lg-shell">
         <main className="lg-form-pane">
           <Link href="/" className="lg-brand">
-            <div className="lg-brand-mark">先</div>
+            <div className="lg-brand-mark">
+              {/* eslint-disable-next-line @next/next/no-img-element -- ikon statis kecil */}
+              <img src="/icons/icon-192.png" alt="" width={34} height={34} />
+            </div>
             <div className="lg-brand-text">
               <span className="lg-brand-name">Honix</span>
-              <span className="lg-brand-tag">JLPT · AI</span>
+              <span className="lg-brand-tag">Belajar JLPT</span>
             </div>
           </Link>
 
