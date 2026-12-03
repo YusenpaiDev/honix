@@ -1,0 +1,28 @@
+/* Halaman 404 / error (components/honix/HalamanInfo.tsx) + kosong-karena-filter di Kamus. */
+
+.hx-info { min-height: 100dvh; display: grid; place-items: center; padding: 32px 16px; }
+.hx-info-kartu {
+  width: 100%; max-width: 460px;
+  display: flex; flex-direction: column; align-items: center; text-align: center;
+  padding: 28px 24px 32px; border-radius: 24px;
+  background: rgba(26, 22, 32, .72); border: 1px solid var(--hx-line-2);
+}
+.hx-info-img { width: 200px; height: 200px; object-fit: contain; }
+.hx-info h1 { font-size: 22px; font-weight: 650; letter-spacing: -.02em; margin-top: 8px; text-wrap: balance; color: var(--hx-text, #fff); }
+.hx-info p { font-size: 14px; color: var(--hx-muted); margin-top: 8px; line-height: 1.55; max-width: 360px; text-wrap: pretty; }
+.hx-info p a { color: var(--hx-link); }
+.hx-info-aksi { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 22px; }
+
+@media (max-width: 767px) {
+  .hx-info-img { width: 168px; height: 168px; }
+  .hx-info h1 { font-size: 20px; }
+  .hx-info-aksi { flex-direction: column; width: 100%; }
+  .hx-info-aksi .hx-btn { width: 100%; }
+}
+
+/* Kamus: ada kata, tapi gak ada yang cocok sama pencarian/filter. */
+.hx-cari-kosong { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 28px 16px 32px; }
+.hx-cari-kosong img { width: 132px; height: 132px; object-fit: contain; }
+.hx-cari-kosong b { font-size: 15px; font-weight: 600; margin-top: 6px; color: var(--hx-text, #fff); }
+.hx-cari-kosong small { font-size: 12.5px; color: var(--hx-dim); margin-top: 4px; max-width: 300px; line-height: 1.5; }
+.hx-cari-kosong .hx-btn { margin-top: 14px; padding: 9px 18px; min-height: 40px; }

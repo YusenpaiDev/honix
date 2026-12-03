@@ -4,6 +4,7 @@ import { useTerkunci } from "@/components/premium/Gembok";
 import { bukaPremium } from "@/lib/akses-premium";
 
 import { HonixEmpty } from "@/components/honix/HonixEmpty";
+import "@/styles/halaman-info.css";
 
 import { useEffect, useMemo, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
@@ -906,8 +907,12 @@ function WordList({
               cta={<button type="button" className="hx-btn hx-btn-p" onClick={onAdd}>Tambah kata</button>} />
           </li>
         ) : words.length === 0 ? (
-          <li style={{ padding: "32px 16px", textAlign: "center", color: "var(--text-tertiary)", fontSize: 12.5 }}>
-            Tidak ada kata cocok dengan filter.
+          <li className="hx hx-cari-kosong">
+            {/* eslint-disable-next-line @next/next/no-img-element -- ilustrasi statis, udah WebP kecil */}
+            <img src="/honix/aset/05-pencarian-belum-ada.webp" alt="" width={132} height={132} />
+            <b>Gak ada kata yang cocok</b>
+            <small>{query.trim() ? `Belum ada kata "${query.trim()}" di kamusmu. Coba kata lain, atau ganti filter level.` : "Coba ganti filter level atau album."}</small>
+            {query.trim() && <button type="button" className="hx-btn hx-btn-g" onClick={() => setQuery("")}>Hapus pencarian</button>}
           </li>
         ) : words.map(w => (
           <li
