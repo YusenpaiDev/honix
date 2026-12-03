@@ -8,7 +8,7 @@ User harus mikir sendiri mau nanya apa ke Tanya Sensei — banyak yang males/bin
 akhirnya skip dan gak paham.
 
 ## Ide
-Di bawah tiap pembahasan ada tombol **"Belum paham? 🤔"**. Tiap kali diklik,
+Di bawah tiap pembahasan ada tombol **"Belum paham?" (ikon dari `IkonHonix`, BUKAN emoji)**. Tiap kali diklik,
 penjelasannya turun satu level jadi lebih gampang:
 
 | Level | Gaya | Contoh untuk 〜ばかり |
@@ -19,11 +19,11 @@ penjelasannya turun satu level jadi lebih gampang:
 | 4. Bandingin | Tabel beda sama pola yang mirip | ばかり vs ところ vs たて |
 | 5. Contoh banyak | 3–5 kalimat + arti, dari gampang ke susah | |
 
-Plus pilihan cepat (chip) biar user gak perlu ngetik:
-- 🧒 Jelasin kayak ke anak SD
-- 🔍 Bedanya sama yang mirip apa?
-- 📝 Kasih contoh lain
-- ❓ Kenapa jawaban gua salah?
+Plus pilihan cepat (chip, tiap chip pakai ikon `IkonHonix` — jangan emoji):
+- Jelasin kayak ke anak SD
+- Bedanya sama yang mirip apa?
+- Kasih contoh lain
+- Kenapa jawaban gua salah?
 
 ## Kenapa bagus
 - **Retensi**: user yang bingung gak langsung kabur.
