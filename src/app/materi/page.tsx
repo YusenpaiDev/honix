@@ -190,11 +190,11 @@ export default function MateriPage() {
               </div>
 
               <div className="kb" data-tur="mt-panel">
-                <Panel judul="Kotoba" jp="語彙" ket={`${(dekK?.vocabulary.length ?? 0).toLocaleString("id-ID")} kata ${lv} · ${hasil.jumlahKelompokK} kelompok`}
+                <Panel judul="Kotoba" jp="語彙" gambar="/honix/aset/01-kotoba-flashcards.webp" ket={`${(dekK?.vocabulary.length ?? 0).toLocaleString("id-ID")} kata ${lv} · ${hasil.jumlahKelompokK} kelompok`}
                   empat={hasil.K} kelompok={hasil.kataK} satuan="kata" terakhir={hasil.tk?.grup}
                   semua={{ href: "/materi/kotoba", teks: `Semua ${hasil.jumlahKelompokK} kelompok →` }}
                   catatan={`⭐ ${hasil.disimpan} kata disimpan ke Kamus`} />
-                <Panel judul="Bunpou" jp="文法" ket={`${dekB?.patterns.length ?? 0} pola ${lv} · ${hasil.jumlahKelompokB} kelompok fungsi`}
+                <Panel judul="Bunpou" jp="文法" gambar="/honix/aset/02-bunpou-susun-kalimat.webp" ket={`${dekB?.patterns.length ?? 0} pola ${lv} · ${hasil.jumlahKelompokB} kelompok fungsi`}
                   empat={hasil.P} kelompok={hasil.kataB} satuan="pola" terakhir={hasil.tb?.grup}
                   semua={{ href: "/materi/bunpou", teks: `Semua ${hasil.jumlahKelompokB} kelompok →` }}
                   catatan={`${hasil.rawan} pola rawan ketuker`} />
@@ -274,16 +274,20 @@ function BarStatus({ e }: { e: Empat }) {
   );
 }
 
-function Panel({ judul, jp, ket, empat, kelompok, satuan, terakhir, semua, catatan }: {
-  judul: string; jp: string; ket: string; empat: Empat; kelompok: Kelompok[]; satuan: "kata" | "pola";
+function Panel({ judul, jp, gambar, ket, empat, kelompok, satuan, terakhir, semua, catatan }: {
+  judul: string; jp: string; gambar: string; ket: string; empat: Empat; kelompok: Kelompok[]; satuan: "kata" | "pola";
   terakhir?: string; semua: { href: string; teks: string }; catatan: string;
 }) {
   return (
     <section className="card kbp">
       <div className="kbp-h">
-        <div>
+        <div className="kbp-kiri">
+          {/* eslint-disable-next-line @next/next/no-img-element -- ilustrasi statis kecil, udah WebP */}
+          <img className="kbp-ilus" src={gambar} alt="" width={64} height={64} />
+          <div>
           <div className="kbp-t">{judul}<span className="jp-g" lang="ja">{jp}</span></div>
           <div className="kbp-c">{ket}</div>
+          </div>
         </div>
         <div className="kbp-big"><b>{persenDikuasai(empat)}%</b><small>dikuasai</small></div>
       </div>

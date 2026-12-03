@@ -72,6 +72,8 @@
 .rbk .kb{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
 .rbk .kbp{padding:22px}
 .rbk .kbp-h{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.rbk .kbp-kiri{display:flex;align-items:center;gap:12px;min-width:0}
+.rbk .kbp-ilus{width:64px;height:64px;flex-shrink:0;object-fit:contain;margin:-8px 0 -8px -6px}
 .rbk .kbp-t{font-size:20px;font-weight:600;letter-spacing:-.02em}
 .rbk .kbp-t .jp-g{margin-left:8px}
 .rbk .kbp-c{font-size:13px;color:var(--muted);margin-top:3px}
@@ -222,6 +224,7 @@
 .rbk .ex .ex-tok.t-bagus{box-shadow:0 0 0 2px rgba(255,140,37,.3),0 0 16px rgba(255,106,0,.45)}
 
 @media (max-width:767px){
+  .rbk .kbp-ilus{width:52px;height:52px;margin:-6px 0 -6px -4px}
   .rbk .ku-prep{grid-template-columns:1fr;padding:18px;gap:16px}
   .rbk .kp-ph small{display:none}
   .rbk .kp-ph b{font-size:10.5px}
