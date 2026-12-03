@@ -5,6 +5,7 @@ import { HonixLevelUp } from "@/components/honix/HonixLevelUp";
 import { PencatatError } from "@/components/PencatatError";
 import { PencatatWaktu } from "@/components/PencatatWaktu";
 import { DaftarSW } from "@/components/pwa/DaftarSW";
+import { Analytics } from "@vercel/analytics/next";
 import "./fonts/noto-jp.css";
 import "./globals.css";
 
@@ -80,6 +81,8 @@ export default function RootLayout({
         <PencatatError />
         <PencatatWaktu />
         <DaftarSW />
+        {/* Hitung kunjungan anonim (tanpa cookie) — lihat /privasi. */}
+        <Analytics />
       </body>
     </html>
   );

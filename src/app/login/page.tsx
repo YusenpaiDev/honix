@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { track } from "@vercel/analytics";
 import {
   Mail, Lock, Eye, EyeOff, User as UserIcon, ArrowRight, Check, Sparkles,
   Shield, Zap, AlertCircle,
@@ -67,6 +68,7 @@ export default function Login() {
           options: { data: { username: username || email.split("@")[0], target_level: targetLevel } },
         });
         if (error) throw error;
+        track("daftar", { cara: "email" });
         setSuccess("Cek email kamu untuk konfirmasi akun, lalu masuk.");
         setMode("signin");
         setPassword("");
@@ -94,6 +96,7 @@ export default function Login() {
 
   async function handleGoogle() {
     setError(null);
+    track("masuk_google");
     /* Galatnya dulu gak pernah dicek sama sekali — kalau layanannya lagi mati,
        tombolnya cuma diam dan orang ngeklik berkali-kali tanpa tau kenapa. */
     const { error } = await supabase.auth.signInWithOAuth({

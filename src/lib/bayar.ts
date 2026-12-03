@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { PaketId } from "@/lib/paket";
+import { track } from "@vercel/analytics";
 
 /* ─── Midtrans Snap types ─────────────────────────────────────── */
 declare global {
@@ -59,6 +60,7 @@ export function useBayar() {
   async function bayar(paketId: PaketId) {
     setGalat(null);
     setPaying(paketId);
+    track("klik_bayar", { paket: paketId });
     try {
       const res = await fetch("/api/payment/create", {
         method: "POST",

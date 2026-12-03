@@ -48,7 +48,8 @@ export async function proxy(request: NextRequest) {
   /* Landing, halaman legal, & file PWA juga publik (handoff landing §0, §10). */
   const publicPaths = ["/login", "/premium", "/auth", "/api/payment/webhook", "/privasi", "/syarat",
     "/terms-and-conditions", "/refund-policy", "/kontak", "/landing", "/manifest.webmanifest", "/sw.js", "/icons", "/og-1200x630.png",
-    "/robots.txt", "/sitemap.xml"];
+    "/robots.txt", "/sitemap.xml",
+    "/_vercel"];  // Web Analytics (script + kirim kunjungan) — juga dari landing yang belum login
   const isPublic = publicPaths.some(p => request.nextUrl.pathname.startsWith(p));
 
   /* Halaman depan: belum login → landing (URL tetap "/"). Udah login → Beranda kayak biasa. */
