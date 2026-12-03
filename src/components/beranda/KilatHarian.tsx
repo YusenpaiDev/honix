@@ -5,6 +5,7 @@ import Link from "next/link";
 import { tanggalLokal } from "@/lib/aktivitas";
 import { muatBunpou } from "@/lib/dek-materi";
 import { soalHarian, type PolaHarian, type SoalHarian } from "@/lib/kilat-harian";
+import { IkonHonix } from "@/components/ikon/IkonHonix";
 
 const KUNCI = "honix:kilat-harian";
 const HURUF = ["A", "B", "C", "D"];
@@ -41,7 +42,7 @@ export function KilatHarian({ level }: { level: string }) {
   const benar = pilih === soal.benar;
   return (
     <div className="bv-quiz card">
-      <div className="q-head"><h3>⚡ Latihan Kilat</h3><span>Soal hari ini · <span lang="ja">文法</span></span></div>
+      <div className="q-head"><h3><IkonHonix nama="kilat" className="ikh-teks" warna />Latihan Kilat</h3><span>Soal hari ini · <span lang="ja">文法</span></span></div>
       <div className="q-q" lang="ja">
         {soal.kalimat[0]}<span className={`blank${sudah ? " isi" : ""}`}>{sudah ? soal.opsi[soal.benar] : "＿＿"}</span>{soal.kalimat[1]}
       </div>

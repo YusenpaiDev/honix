@@ -40,7 +40,7 @@ export function tampilDiBeranda(status: StatusKomunitas): boolean {
 export const PERINGATAN_KOMUNITAS = {
   id: "komunitas-discord",
   tingkat: "info" as const,
-  ikon: "💬",
+  ikon: "obrolan",
   judul: "Komunitas Discord Honix udah buka!",
   pesan: "Tanya soal, bahas latihan, dan kenalan sama sesama pejuang JLPT. Gratis buat semua.",
   aksi: { label: "Gabung Discord", href: DISCORD_INVITE, eksternal: true },

@@ -20,6 +20,7 @@ const sisaMs = (akses: AksesTrial | null | undefined, sekarang: Date) =>
 export interface PeringatanTrial {
   id: string;
   tingkat: "genting" | "ingat";
+  /** Nama ikon Honix (components/ikon/IkonHonix) — bukan emoji. */
   ikon: string;
   judul: string;
   pesan: string;
@@ -38,7 +39,7 @@ export function peringatanTrial(akses: AksesTrial | null | undefined, sekarang =
   return {
     id: genting ? "trial-mau-habis" : "trial-aktif",
     tingkat: genting ? "genting" : "ingat",
-    ikon: "⏳",
+    ikon: "waktu",
     judul: sisaJam <= 24
       ? `Masa percobaan habis ${sisaJam} jam lagi`
       : `Masa percobaan tinggal ${sisaHari} hari`,

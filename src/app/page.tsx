@@ -31,6 +31,7 @@ import { PengingatPro } from "@/components/pembayaran/PengingatPro";
 import { hariKe, type KanjiHarian } from "@/lib/kanji-harian";
 import { bacaCache, simpanCache } from "@/lib/cache-lokal";
 import { uidLokal } from "@/lib/uid-lokal";
+import { IkonHonix, KotakIkon } from "@/components/ikon/IkonHonix";
 
 interface Session {
   id: string;
@@ -504,7 +505,7 @@ export default function Home() {
   /* Kalimat Honix di hero. Angkanya dari data, bukan target karangan. */
   const sapa = useMemo<ReactNode>(() => {
     if (loveNote) return loveNote;
-    if (streakNaik) return "Sesi pertama hari ini beres. Streak aman 🔥";
+    if (streakNaik) return "Sesi pertama hari ini beres. Streak aman.";
     const calon: ReactNode[] = [<>Honix udah siap. Kamu?</>];
     if (hariIni > 0) calon.push(<>Hari ini udah <b>{hariIni} aktivitas belajar</b>. Lanjut, yuk!</>);
     if (streak > 0) calon.push(<>Streak <b>{streak} hari</b>. Jangan sampai putus, ya!</>);
@@ -536,7 +537,7 @@ export default function Home() {
             <div className="bv-top-r">
               <button type="button" className="al-help" aria-label="Cara belajar di Honix" data-tur="bantuan" onClick={bukaCaraBelajar}>?</button>
               <span className={`bv-pill streak${faseNaik === "naik" && !kurangiGerak ? " bump" : ""}`}>
-                <span className="fl">🔥</span> <b>{loading ? dash : streakTampil}</b> hari
+                <span className="fl"><IkonHonix nama="api" size={15} warna /></span> <b>{loading ? dash : streakTampil}</b> hari
               </span>
               <div className="bv-xp"><div className="bv-xp-top"><span title="Level XP Honix — beda sama level JLPT (N1–N5)">Lv Honix {stats.level}</span><b>{stats.loaded ? stats.xp : dash} / {stats.xpTarget} XP</b></div><div className="bv-xp-bar"><i style={{ width: `${Math.round(stats.xp / stats.xpTarget * 100)}%` }} /></div></div>
               <span className="bv-lv">{lvTampil}</span>
@@ -564,7 +565,7 @@ export default function Home() {
               {loading && !resume && <div className="bv-resume bv-resume-skel" aria-hidden="true" />}
               {resume && (
                 <Link href={resumeHref} className="bv-resume">
-                  <div className="res-ic">{resume.section === "choukai" ? "🎧" : "✍️"}</div>
+                  <div className="res-ic"><IkonHonix nama={resume.section === "choukai" ? "choukai" : "soal"} size={22} warna="var(--ikh-pt)" /></div>
                   <div className="res-m">
                     <div className="res-t">Lanjutin: <span className="jpt">{judulSet(resume.title)}</span> — {jenisSesi(resume)}</div>
                     <ResumeSub s={resume} />
@@ -588,12 +589,12 @@ export default function Home() {
 
           {/* stats */}
           <div className="bv-stats">
-            <div className="bv-stat card"><div className="stat-l"><span className="stat-ic" style={{ background: "rgba(221,65,36,0.14)" }}>📷</span>Soal Dianalisis</div><div className="stat-v">{loading ? dash : totalSoal}<span className="u">soal</span></div><div className={`stat-d ${delta.soalMinggu > 0 ? "up" : "flat"}`}>{delta.soalMinggu > 0 ? `↑ +${delta.soalMinggu} minggu ini` : "+0 minggu ini"}</div></div>
-            <div className="bv-stat card"><div className="stat-l"><span className="stat-ic" style={{ background: "rgba(107,142,63,0.16)" }}>🎯</span>Akurasi</div><div className="stat-v">{loading || avgScore == null ? dash : avgScore}<span className="u">%</span></div>{delta.akurasiBulan != null
+            <div className="bv-stat card"><div className="stat-l"><KotakIkon nama="soal" size={28} />Soal dikerjain</div><div className="stat-v">{loading ? dash : totalSoal}<span className="u">soal</span></div><div className={`stat-d ${delta.soalMinggu > 0 ? "up" : "flat"}`}>{delta.soalMinggu > 0 ? `↑ +${delta.soalMinggu} minggu ini` : "+0 minggu ini"}</div></div>
+            <div className="bv-stat card"><div className="stat-l"><KotakIkon nama="akurasi" size={28} />Akurasi</div><div className="stat-v">{loading || avgScore == null ? dash : avgScore}<span className="u">%</span></div>{delta.akurasiBulan != null
               ? <div className={`stat-d ${delta.akurasiBulan > 0 ? "up" : "flat"}`}>{delta.akurasiBulan > 0 ? `↑ +${delta.akurasiBulan}` : delta.akurasiBulan < 0 ? `↓ −${-delta.akurasiBulan}` : "±0"}% bulan ini</div>
               : <div className="stat-d flat">jawaban benar / dijawab</div>}</div>
-            <div className="bv-stat card"><div className="stat-l"><span className="stat-ic" style={{ background: "rgba(212,160,74,0.15)" }}>🔥</span>Streak</div><div className="stat-v">{loading ? dash : streak}<span className="u">hari</span></div><div className="stat-d flat">Rekor: {stats.loaded ? stats.rekor : dash} hari</div></div>
-            <div className="bv-stat card"><div className="stat-l"><span className="stat-ic" style={{ background: "rgba(139,90,140,0.18)" }}>📖</span>Kotoba</div><div className="stat-v">{loading || kotoba == null ? dash : kotoba}<span className="u">kata</span></div><div className={`stat-d ${delta.kotobaMinggu ? "up" : "flat"}`}>{delta.kotobaMinggu ? `↑ +${delta.kotobaMinggu} minggu ini` : "+0 minggu ini"}</div></div>
+            <div className="bv-stat card"><div className="stat-l"><KotakIkon nama="api" size={28} />Streak</div><div className="stat-v">{loading ? dash : streak}<span className="u">hari</span></div><div className="stat-d flat">Rekor: {stats.loaded ? stats.rekor : dash} hari</div></div>
+            <div className="bv-stat card"><div className="stat-l"><KotakIkon nama="kotoba" size={28} />Kotoba</div><div className="stat-v">{loading || kotoba == null ? dash : kotoba}<span className="u">kata</span></div><div className={`stat-d ${delta.kotobaMinggu ? "up" : "flat"}`}>{delta.kotobaMinggu ? `↑ +${delta.kotobaMinggu} minggu ini` : "+0 minggu ini"}</div></div>
           </div>
 
           <div className="bv-grid">
@@ -654,10 +655,10 @@ export default function Home() {
               {/* shortcut materi — 3 kartu; Kanji Sering Salah hilang kalau
                   belum ada data salah (user baru) → grid jadi 2 kolom. */}
               <div className={`bv-materi2${kanjiSalah ? " tiga" : ""}`}>
-                <Link href="/materi/kotoba" className="m-card card"><span className="m-glyph">語</span><div className="m-ic goi">📖</div><div className="m-m"><div className="m-t">Kotoba {lvTampil}</div><div className="m-s">{progKotoba ? `${progKotoba.n.toLocaleString("id-ID")} / ${progKotoba.total.toLocaleString("id-ID")} kata ditemuin` : "Kosakata per level"}</div></div>{progKotoba && progKotoba.total > 0 && <div className="m-bar"><i style={{ width: `${Math.round(progKotoba.n / progKotoba.total * 100)}%` }} /></div>}</Link>
-                <Link href="/materi/bunpou" className="m-card card"><span className="m-glyph">文</span><div className="m-ic bun">📐</div><div className="m-m"><div className="m-t">Bunpou {lvTampil}</div><div className="m-s">{progBunpou ? `${progBunpou.n} / ${progBunpou.total} pola${progBunpou.salah ? ` · ${progBunpou.salah} sering salah` : ""}` : "Pola grammar per level"}</div></div>{progBunpou && progBunpou.total > 0 && <div className="m-bar"><i style={{ width: `${Math.round(progBunpou.n / progBunpou.total * 100)}%` }} /></div>}</Link>
+                <Link href="/materi/kotoba" className="m-card card"><span className="m-glyph">語</span><div className="m-ic goi"><IkonHonix nama="kotoba" size={22} warna="var(--ikh-violet)" /></div><div className="m-m"><div className="m-t">Kotoba {lvTampil}</div><div className="m-s">{progKotoba ? `${progKotoba.n.toLocaleString("id-ID")} / ${progKotoba.total.toLocaleString("id-ID")} kata ditemuin` : "Kosakata per level"}</div></div>{progKotoba && progKotoba.total > 0 && <div className="m-bar"><i style={{ width: `${Math.round(progKotoba.n / progKotoba.total * 100)}%` }} /></div>}</Link>
+                <Link href="/materi/bunpou" className="m-card card"><span className="m-glyph">文</span><div className="m-ic bun"><IkonHonix nama="bunpou" size={22} warna="var(--ikh-teal)" /></div><div className="m-m"><div className="m-t">Bunpou {lvTampil}</div><div className="m-s">{progBunpou ? `${progBunpou.n} / ${progBunpou.total} pola${progBunpou.salah ? ` · ${progBunpou.salah} sering salah` : ""}` : "Pola grammar per level"}</div></div>{progBunpou && progBunpou.total > 0 && <div className="m-bar"><i style={{ width: `${Math.round(progBunpou.n / progBunpou.total * 100)}%` }} /></div>}</Link>
                 {kanjiSalah && (
-                  <Link href={`/latihan/kotoba?level=${stats.targetLevel}`} className="m-card m-warn card"><span className="m-glyph">{kanjiSalah.kanji[0]}</span><div className="m-ic kanji">⚡</div><div className="m-m"><div className="m-t">Kanji Sering Salah</div><div className="m-s"><b>{kanjiSalah.kanji.join(" · ")}</b> salah {kanjiSalah.salah}× · drill 2 menit</div></div></Link>
+                  <Link href={`/latihan/kotoba?level=${stats.targetLevel}`} className="m-card m-warn card"><span className="m-glyph">{kanjiSalah.kanji[0]}</span><div className="m-ic kanji"><IkonHonix nama="kilat" size={22} warna="var(--ikh-pt)" /></div><div className="m-m"><div className="m-t">Kanji Sering Salah</div><div className="m-s"><b>{kanjiSalah.kanji.join(" · ")}</b> salah {kanjiSalah.salah}× · drill 2 menit</div></div></Link>
                 )}
               </div>
             </div>
@@ -687,7 +688,7 @@ export default function Home() {
                     <div className="wkc" key={i}><div className={`wkb${c.v === 0 ? " mut" : ""}${c.now ? " now" : ""}`} style={{ height: `calc(${Math.max(c.h, 5)}% * 0.7)` }} title={`${c.v} aktivitas`} /><span className={`wkl${c.now ? " now" : ""}`}>{c.d}</span></div>
                   ))}
                 </div>
-                <div className="wk-note">{activeDays > 0 ? <><b>{activeDays} dari 7 hari</b> aktif — streak {streak} hari 🔥 jaga hari ini!</> : <>Belum ada aktivitas minggu ini — <b>mulai hari ini</b> 💪</>}</div>
+                <div className="wk-note">{activeDays > 0 ? <><b>{activeDays} dari 7 hari</b> aktif — streak {streak} hari, jaga hari ini!</> : <>Belum ada aktivitas minggu ini — <b>mulai hari ini</b>.</>}</div>
               </div>
 
               {fiturLive("perkiraan") && !loading && <PerkiraanMini sesi={semuaSesi} level={stats.targetLevel} hariIni={tanggalLokal()} />}

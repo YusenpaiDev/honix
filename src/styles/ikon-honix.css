@@ -1,0 +1,19 @@
+/* Set ikon Honix (components/ikon/IkonHonix.tsx). */
+:root {
+  --ikh-pt: #E5583A;
+  --ikh-amber: #F2A33A;
+  --ikh-sage: #7FB38E;
+  --ikh-teal: #4FB0B2;
+  --ikh-violet: #A08BE6;
+}
+.ikh { display: inline-block; flex-shrink: 0; vertical-align: -0.2em; overflow: visible; }
+.ikh-kotak {
+  display: inline-grid; place-items: center; flex-shrink: 0; border-radius: 30%;
+  color: var(--c);
+  background: color-mix(in srgb, var(--c) 14%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 28%, transparent);
+}
+.ikh-kotak .ikh { vertical-align: 0; }
+/* Ikon sebaris teks (judul, tombol, badge). */
+.ikh-teks { width: 1.15em; height: 1.15em; margin-right: .3em; }
+.ikh-teks-kanan { width: 1.15em; height: 1.15em; margin-left: .3em; }

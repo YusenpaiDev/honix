@@ -18,6 +18,7 @@ import {
 import { useUserStats } from "@/lib/use-user-stats";
 import { HonixEmpty } from "@/components/honix/HonixEmpty";
 import { GantiTarget } from "@/components/v2/GantiTarget";
+import { IkonHonix } from "@/components/ikon/IkonHonix";
 
 type Difficulty = "mudah" | "sedang" | "sulit";
 type CategoryAll = "全" | "語彙" | "文法" | "文字" | "読解";
@@ -311,7 +312,7 @@ export default function LembarTugas() {
 
         {error && (
           <div className="glass-card" style={{ padding: 16, marginBottom: 16, border: "1px solid rgba(164,36,59,0.32)", background: "rgba(164,36,59,0.06)" }}>
-            <p style={{ color: "var(--accent-rose)", margin: 0, fontSize: 13 }}>⚠️ {error}</p>
+            <p style={{ color: "var(--accent-rose)", margin: 0, fontSize: 13 }}><IkonHonix nama="peringatan" className="ikh-teks" />{error}</p>
           </div>
         )}
 
@@ -689,7 +690,7 @@ function QuizView({
               )}
               {soal.explanation.tips && (
                 <p className="qe-body" style={{ marginTop: 8 }}>
-                  <strong>💡 Tips: </strong>{soal.explanation.tips}
+                  <strong><IkonHonix nama="lampu" className="ikh-teks" warna />Tips: </strong>{soal.explanation.tips}
                 </p>
               )}
             </div>

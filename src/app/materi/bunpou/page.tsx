@@ -25,6 +25,7 @@ import { JUMLAH_TERATAS, labelKeluar, teratas } from "@/lib/sering-keluar";
 import { HonixTurHalaman } from "@/components/honix/HonixTurHalaman";
 import { LANGKAH_BUNPOU } from "@/lib/tur-materi";
 import "@/styles/sering-keluar.css";
+import { IkonHonix } from "@/components/ikon/IkonHonix";
 
 /** Kelompok bayangan buat filter "Sering keluar". */
 const SERING = "__sering";
@@ -183,7 +184,7 @@ function BunpouIsi({ level, stats }: { level: string; stats: UserStats }) {
     if (statusF === "sering") {
       const ps = top.filter(keep);
       const known = top.filter(p => statOf(p.pattern, progres) === "known").length;
-      return ps.length ? [{ key: SERING, name: "🔥 Paling sering keluar di soal", jp: "", patterns: ps, total: top.length,
+      return ps.length ? [{ key: SERING, name: "Paling sering keluar di soal", jp: "", patterns: ps, total: top.length,
         warn: top.filter(p => p.confusableWith.length > 0).length, pct: top.length ? Math.round((known / top.length) * 100) : 0 }] : [];
     }
     return GROUPS.map(g => {
@@ -321,14 +322,14 @@ function BunpouIsi({ level, stats }: { level: string; stats: UserStats }) {
             <button className={`chip${statusF === "all" ? " on" : ""}`} onClick={() => setStatusF("all")}>Semua <span className="n">{DECK.count}</span></button>
             {top.length > 0 && (
               <button className={`chip chip-sk${statusF === "sering" ? " on" : ""}`} data-tur="bv-sering" onClick={() => setStatusF(s => s === "sering" ? "all" : "sering")}>
-                🔥 Sering keluar <span className="n">{Math.min(top.length, JUMLAH_TERATAS)}</span>
+                <IkonHonix nama="api" className="ikh-teks" warna />Sering keluar <span className="n">{Math.min(top.length, JUMLAH_TERATAS)}</span>
               </button>
             )}
             <button className={`chip wrong${statusF === "wrong" ? " on" : ""}`} onClick={() => setStatusF("wrong")}><span className="d d-wrong" />Sering salah <span className="n">{summary.wrong}</span></button>
             <button className={`chip${statusF === "seen" ? " on" : ""}`} onClick={() => setStatusF("seen")}><span className="d d-seen" />Pernah muncul <span className="n">{summary.seen}</span></button>
             <button className={`chip${statusF === "new" ? " on" : ""}`} onClick={() => setStatusF("new")}><span className="d d-new" />Belum <span className="n">{summary.neu}</span></button>
             <span className="csep" />
-            <button className={`chip${statusF === "warn" ? " on" : ""}`} data-tur="bv-warn" onClick={() => setStatusF(s => s === "warn" ? "all" : "warn")}>⚠️ Rawan ketuker <span className="n">{summary.warn}</span></button>
+            <button className={`chip${statusF === "warn" ? " on" : ""}`} data-tur="bv-warn" onClick={() => setStatusF(s => s === "warn" ? "all" : "warn")}><IkonHonix nama="peringatan" className="ikh-teks" />Rawan ketuker <span className="n">{summary.warn}</span></button>
             <button className={`chip${statusF === "fav" ? " on" : ""}`} onClick={() => setStatusF(s => s === "fav" ? "all" : "fav")}><Star size={11} fill={statusF === "fav" ? "currentColor" : "none"} /> Favorit {favs.size > 0 && <span className="n">{favs.size}</span>}</button>
           </div>
 
@@ -345,7 +346,7 @@ function BunpouIsi({ level, stats }: { level: string; stats: UserStats }) {
                       <ChevronRight size={14} className="bv-chev" />
                       <span className="bv-fn-t">
                         {g.name}{g.jp && <> · <span className="jpt">{g.jp}</span></>} <span className="cnt">{g.total} pola</span>
-                        {g.warn > 0 && <span className="warn-tag">⚠️ {g.warn} RAWAN KETUKER</span>}
+                        {g.warn > 0 && <span className="warn-tag"><IkonHonix nama="peringatan" className="ikh-teks" />{g.warn} RAWAN KETUKER</span>}
                       </span>
                       <div className="bv-track"><i style={{ width: `${g.pct}%`, background: "var(--success2)" }} /></div>
                       <span className="bv-pct" style={g.pct === 0 ? { color: "var(--text-dim)", fontWeight: 500 } : undefined}>{g.pct === 0 ? "belum dilatih" : `${g.pct}% dikuasai`}</span>
@@ -433,7 +434,7 @@ function BunpouIsi({ level, stats }: { level: string; stats: UserStats }) {
           <div className="bv-drill-overlay" onClick={closeDrill}>
             <div className="bv-drill-box" onClick={e => e.stopPropagation()}>
               <div className="bv-drill-top">
-                <span>⚡ Drill · {drillDone ? drillQs.length : drillIdx + 1} / {drillQs.length}</span>
+                <span><IkonHonix nama="kilat" className="ikh-teks" warna />Drill · {drillDone ? drillQs.length : drillIdx + 1} / {drillQs.length}</span>
                 <button onClick={closeDrill}><X size={18} /></button>
               </div>
               {drillDone ? (

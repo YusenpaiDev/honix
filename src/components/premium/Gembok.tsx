@@ -13,6 +13,7 @@ import { DEV_BYPASS } from "@/lib/dev-materi";
 import {
   ambilTerkunci, bukaPremium, dengarKunci, JUDUL_KUNCI, langgananTerkunci, ruteTerkunci, setTerkunci, type AlasanKunci,
 } from "@/lib/akses-premium";
+import { IkonHonix } from "@/components/ikon/IkonHonix";
 
 const KUNCI_POPUP = "honix:popup-premium";
 
@@ -108,7 +109,7 @@ const UNTUNG = [
 function IsiPremium({ alasan }: { alasan: AlasanKunci }) {
   return (
     <>
-      <div className="eyebrow">🔒 Premium</div>
+      <div className="eyebrow"><IkonHonix nama="gembok" className="ikh-teks" />Premium</div>
       <h2 className="gk-t">{JUDUL_KUNCI[alasan]}</h2>
       <p className="gk-p">Semua isi Honix tetap bisa kamu lihat. Buat lanjut latihan, buka semuanya dengan Premium.</p>
       <ul className="gk-l">{UNTUNG.map(u => <li key={u}>{u}</li>)}</ul>

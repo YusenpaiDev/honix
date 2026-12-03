@@ -10,6 +10,7 @@ export const KUNCI_ADA_ULANGAN = "honix:ulangan-ada";           // isinya: "<sen
 export interface PeringatanKurikulum {
   id: string;
   tingkat: "ingat";
+  /** Nama ikon Honix (components/ikon/IkonHonix) — bukan emoji. */
   ikon: string;
   judul: string;
   pesan: string;
@@ -51,7 +52,7 @@ export function peringatanKurikulum(x: {
     P.push({
       id: "kurikulum-belum-mulai",
       tingkat: "ingat",
-      ikon: "🧭",
+      ikon: "misi",
       judul: `Kurikulum ${x.level} belum jalan`,
       pesan: x.live.penempatan
         ? "Tes penempatan ±15 menit — hasilnya nentuin kamu mulai dari minggu ke berapa, biar gak ngulang yang udah kamu bisa."
@@ -68,7 +69,7 @@ export function peringatanKurikulum(x: {
     P.push({
       id: `ulangan-${seninIni(x.hariIni)}`,
       tingkat: "ingat",
-      ikon: "📝",
+      ikon: "soal",
       judul: "Ulangan minggu ini belum",
       pesan: hari === 3
         ? "Hari terakhir. 24 soal ±10 menit dari materi minggu lalu — yang lupa langsung masuk misi."

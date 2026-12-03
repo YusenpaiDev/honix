@@ -37,6 +37,7 @@ export type Tingkat = "genting" | "ingat" | "info";
 export interface Peringatan {
   id: string;
   tingkat: Tingkat;
+  /** Nama ikon Honix (components/ikon/IkonHonix) — bukan emoji. */
   ikon: string;
   judul: string;
   pesan: string;
@@ -332,7 +333,7 @@ export function susunPeringatan(bahan: Bahan, sekarang = new Date()): Peringatan
     P.push({
       id: "streak-putus-malam-ini",
       tingkat: "genting",
-      ikon: "🔥",
+      ikon: "api",
       judul: malam
         ? `Streak ${streakSekarang} hari putus ${24 - jam} jam lagi`
         : `Streak ${streakSekarang} hari bakal putus malam ini`,
@@ -347,7 +348,7 @@ export function susunPeringatan(bahan: Bahan, sekarang = new Date()): Peringatan
     P.push({
       id: "streak-baru-putus",
       tingkat: "ingat",
-      ikon: "💔",
+      ikon: "patah",
       judul: `Streak ${streakTerakhir} hari kamu putus`,
       pesan: "Terakhir latihan dua hari lalu. Mulai lagi hari ini — hitungannya balik dari satu, tapi kebiasaannya belum ilang.",
       aksi: { label: "Mulai lagi", href: "/latihan/kilat" },
@@ -358,7 +359,7 @@ export function susunPeringatan(bahan: Bahan, sekarang = new Date()): Peringatan
     P.push({
       id: `streak-milestone-${streakSekarang}`,
       tingkat: "info",
-      ikon: "🎉",
+      ikon: "rayakan",
       judul: `${streakSekarang} hari berturut-turut!`,
       pesan: "Yang ngangkat nilai itu konsistensi kayak gini, bukan belajar semalaman. すごい!",
     });
@@ -370,7 +371,7 @@ export function susunPeringatan(bahan: Bahan, sekarang = new Date()): Peringatan
     P.push({
       id: "ujian-hitung-mundur",
       tingkat: sisaHari <= 3 ? "genting" : sisaHari <= 14 ? "ingat" : "info",
-      ikon: "📅",
+      ikon: "kalender",
       judul:
         sisaHari === 0 ? `Ujian JLPT ${bahan.targetLevel} hari ini`
         : sisaHari === 1 ? `Ujian JLPT ${bahan.targetLevel} besok`
@@ -403,7 +404,7 @@ export function susunPeringatan(bahan: Bahan, sekarang = new Date()): Peringatan
     P.push({
       id: "ujian-pace",
       tingkat: "ingat",
-      ikon: "📉",
+      ikon: "turun",
       judul: "Tempo latihan kamu ketinggalan",
       pesan: `${sisaHari} hari menuju ujian, tapi minggu ini rata-rata baru ${soalPerHari} soal/hari. Naikin ke ${PACE_SOAL_PER_HARI} biar kekejar.`,
       aksi: { label: "Latihan kilat", href: "/latihan/kilat" },
@@ -418,7 +419,7 @@ export function susunPeringatan(bahan: Bahan, sekarang = new Date()): Peringatan
     P.push({
       id: "mandek",
       tingkat: jedaHari >= 5 ? "genting" : "ingat",
-      ikon: "🌙",
+      ikon: "malam",
       judul: `${jedaHari} hari gak latihan`,
       pesan: jedaHari >= 5
         ? "Hafalan kotoba paling cepat luntur di minggu pertama. Balik sekarang mumpung belum jauh."
@@ -432,7 +433,7 @@ export function susunPeringatan(bahan: Bahan, sekarang = new Date()): Peringatan
     P.push({
       id: "minggu-sepi",
       tingkat: "ingat",
-      ikon: "📆",
+      ikon: "kalender",
       judul: `Minggu ini baru ${aktifMingguIni} dari 7 hari aktif`,
       pesan: "Sebentar tiap hari lebih nempel daripada sekali lama di akhir pekan.",
       aksi: { label: "Latihan kilat", href: "/latihan/kilat" },
@@ -447,7 +448,7 @@ export function susunPeringatan(bahan: Bahan, sekarang = new Date()): Peringatan
     P.push({
       id: `tes-mini-${seninDari(hariIni)}`,
       tingkat: "ingat",
-      ikon: "📝",
+      ikon: "soal",
       judul: "Tes mini minggu ini belum",
       pesan: "15 soal, ±15 menit, buat ngecek seminggu ini nempel atau nggak. Hasilnya jadi perkiraan skormu. Bisa sampai Minggu malam.",
       aksi: { label: "Mulai tes mini", href: "/progres?tab=tes" },
@@ -473,7 +474,7 @@ export function susunPeringatan(bahan: Bahan, sekarang = new Date()): Peringatan
     P.push({
       id: "kategori-lemah",
       tingkat: "ingat",
-      ikon: "🎯",
+      ikon: "akurasi",
       judul: `${terlemah.ro} kamu masih ${terlemah.pct}%`,
       pesan: `Dari ${terlemah.a} soal ${terlemah.jp} yang udah kamu kerjain, ini bagian paling lemah. Naikin di sini dulu — kenaikannya paling kerasa.`,
       aksi: { label: `Latihan ${terlemah.ro}`, href: terlemah.href },
@@ -488,7 +489,7 @@ export function susunPeringatan(bahan: Bahan, sekarang = new Date()): Peringatan
     P.push({
       id: "sering-salah-nganggur",
       tingkat: "ingat",
-      ikon: "🔁",
+      ikon: "ulang",
       judul: `${bagian} sering salah, belum diulang`,
       pesan: "Udah lewat seminggu sejak terakhir kamu nyentuh. Ini yang paling gampang jadi salah lagi pas ujian.",
       aksi: {

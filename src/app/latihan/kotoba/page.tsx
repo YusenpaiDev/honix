@@ -19,6 +19,7 @@ import { HonixReaction } from "@/components/honix/HonixReaction";
 import { BookmarkPlus, MessageCircle, NotebookPen } from "lucide-react";
 import { PanelBelajar, type PerintahPanel, type TabPanel } from "@/components/latihan/PanelBelajar";
 import { SeleksiAksi } from "@/components/latihan/SeleksiAksi";
+import { IkonHonix } from "@/components/ikon/IkonHonix";
 
 
 interface Word { word: string; reading: string; meaning: string; group: string; example?: string; example_id?: string; pos?: string; jlpt_level?: string; }
@@ -298,7 +299,7 @@ function KotobaPlayer({ level }: { level: string }) {
           />
         )}
         <div className="sum on">
-          <div className="sum-hero"><div className="sum-jp">お疲れ様</div><h1 className="sum-h">{wrongWords.length ? "Latihan kilat selesai" : "Semua benar 🎉"}</h1><p className="sum-p">{qs.length} kata · Kotoba {level}</p></div>
+          <div className="sum-hero"><div className="sum-jp">お疲れ様</div><h1 className="sum-h">{wrongWords.length ? "Latihan kilat selesai" : "Semua benar!"}</h1><p className="sum-p">{qs.length} kata · Kotoba {level}</p></div>
           <div className="sum-stats">
             <div className="sst"><div className="sst-n" style={{ color: "var(--success2)" }}>{ok}</div><div className="sst-l">Benar</div></div>
             <div className="sst"><div className="sst-n" style={{ color: "var(--danger2)" }}>{wrong}</div><div className="sst-l">Salah</div></div>
@@ -307,16 +308,16 @@ function KotobaPlayer({ level }: { level: string }) {
           </div>
           <div className="sum-grid">
             <div className="scard">
-              <div className="scard-h">Rekap jawaban <span className="r" style={{ color: wrongWords.length ? "var(--danger2)" : "var(--success2)" }}>{wrongWords.length ? `${wrongWords.length} kata perlu diulang` : "Semua benar 🎉"}</span></div>
+              <div className="scard-h">Rekap jawaban <span className="r" style={{ color: wrongWords.length ? "var(--danger2)" : "var(--success2)" }}>{wrongWords.length ? `${wrongWords.length} kata perlu diulang` : "Semua benar!"}</span></div>
               {log.map((r, n) => (<div className="rrow" key={n}><span className={`rmark ${r.correct ? "rm-ok" : "rm-no"}`}>{r.correct ? "✓" : "✕"}</span><span className="rgm">{r.word}</span><span className="rnote">{r.note}</span></div>))}
             </div>
             <div>
-              {mastered.length > 0 && (<div className="scard mast" style={{ marginBottom: 16 }}><div className="scard-h" style={{ color: "var(--success2)" }}>Naik jadi dikuasai 🎉</div>{mastered.map((r, n) => <div className="mast-i" key={n}><span className="mast-gm">{r.word}</span><span className="mast-arrow">streak <b>{r.streak}×</b> → dikuasai</span></div>)}</div>)}
+              {mastered.length > 0 && (<div className="scard mast" style={{ marginBottom: 16 }}><div className="scard-h" style={{ color: "var(--success2)" }}>Naik jadi dikuasai <IkonHonix nama="rayakan" className="ikh-teks-kanan" warna /></div>{mastered.map((r, n) => <div className="mast-i" key={n}><span className="mast-gm">{r.word}</span><span className="mast-arrow">streak <b>{r.streak}×</b> → dikuasai</span></div>)}</div>)}
               <div className="scard"><div className="scard-h">Jadwal ulang berikutnya</div>{[...lastByW.values()].map((r, n) => { let when = "3 hari", col = "var(--warning)"; if (!r.correct) { when = "besok"; col = "var(--danger2)"; } else if (r.streak >= 3) { when = "21 hari"; col = "var(--success2)"; } else if (r.streak === 2) { when = "7 hari"; col = "var(--warning)"; } return <div className="srs-i" key={n}><span className="srs-d" style={{ background: col }} /><b>{r.word}</b><span className="srs-when">{when}</span></div>; })}</div>
             </div>
           </div>
           <div className="sum-act">
-            {wrongWords.length > 0 ? <button className="btn btn-p" onClick={ulangiSesi}>⚡ Ulangi sesi</button> : <button className="btn btn-p" onClick={sesiLagi}>⚡ Sesi lagi</button>}
+            {wrongWords.length > 0 ? <button className="btn btn-p" onClick={ulangiSesi}><IkonHonix nama="kilat" className="ikh-teks" />Ulangi sesi</button> : <button className="btn btn-p" onClick={sesiLagi}><IkonHonix nama="kilat" className="ikh-teks" />Sesi lagi</button>}
             <button className="btn btn-g" onClick={() => router.push("/materi/kotoba")}>Kembali ke Kotoba</button>
           </div>
         </div>
@@ -330,14 +331,14 @@ function KotobaPlayer({ level }: { level: string }) {
         <div className="top-in">
           <div className="tt"><span className="tt-jp">語彙</span><span className="tt-l">Latihan Kilat</span><span className="tt-lv">{level}</span></div>
           <div className="dots">{Array.from({ length: qs.length }, (_, n) => { let c = "dt"; if (n < results.length) c += results[n] ? " ok" : " no"; else if (n === idx) c += " now"; return <span className={c} key={n} />; })}</div>
-          <div className="top-right"><span className="tcount">{idx + 1} <span className="s">/ {qs.length}</span></span><span className="tstreak">🔥 {streak} benar berturut</span><button className="tx" title="Keluar" onClick={() => router.push("/materi/kotoba")}>✕</button></div>
+          <div className="top-right"><span className="tcount">{idx + 1} <span className="s">/ {qs.length}</span></span><span className="tstreak"><IkonHonix nama="api" className="ikh-teks" warna />{streak} benar berturut</span><button className="tx" title="Keluar" onClick={() => router.push("/materi/kotoba")}>✕</button></div>
         </div>
       </div>
 
       {q && (
         <div className="stage" ref={stageRef}>
           <div className="qmeta">
-            {q.status === "wrong" && <span className="qtag qt-weak">⚠️ SERING SALAH</span>}
+            {q.status === "wrong" && <span className="qtag qt-weak"><IkonHonix nama="peringatan" className="ikh-teks" />SERING SALAH</span>}
             <span className="qtag qt-fn">{q.groupTag}</span>
             <span className="why" dangerouslySetInnerHTML={{ __html: q.why }} />
           </div>

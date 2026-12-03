@@ -26,6 +26,7 @@ import {
   statusKata, statusPola, hitungEmpat, persenDimulai, persenDikuasai, namaKelompokKata,
   type Empat, type Hitungan,
 } from "@/lib/status-materi";
+import { IkonHonix } from "@/components/ikon/IkonHonix";
 
 type Lv = "N1" | "N2" | "N3" | "N4" | "N5";
 
@@ -193,7 +194,7 @@ export default function MateriPage() {
                 <Panel judul="Kotoba" jp="語彙" gambar="/honix/aset/01-kotoba-flashcards.webp" ket={`${(dekK?.vocabulary.length ?? 0).toLocaleString("id-ID")} kata ${lv} · ${hasil.jumlahKelompokK} kelompok`}
                   empat={hasil.K} kelompok={hasil.kataK} satuan="kata" terakhir={hasil.tk?.grup}
                   semua={{ href: "/materi/kotoba", teks: `Semua ${hasil.jumlahKelompokK} kelompok →` }}
-                  catatan={`⭐ ${hasil.disimpan} kata disimpan ke Kamus`} />
+                  catatan={`${hasil.disimpan} kata disimpan ke Kamus`} />
                 <Panel judul="Bunpou" jp="文法" gambar="/honix/aset/02-bunpou-susun-kalimat.webp" ket={`${dekB?.patterns.length ?? 0} pola ${lv} · ${hasil.jumlahKelompokB} kelompok fungsi`}
                   empat={hasil.P} kelompok={hasil.kataB} satuan="pola" terakhir={hasil.tb?.grup}
                   semua={{ href: "/materi/bunpou", teks: `Semua ${hasil.jumlahKelompokB} kelompok →` }}
@@ -381,7 +382,7 @@ function KartuSering({ lv, sering }: { lv: string; sering: Record<keyof typeof J
   return (
     <section className="card skc" data-tur="mt-sering">
       <div className="eyebrow">Bingung mulai dari mana?</div>
-      <b className="skc-t">🔥 Hafalin yang paling sering keluar di soal</b>
+      <b className="skc-t"><IkonHonix nama="api" className="ikh-teks" warna />Hafalin yang paling sering keluar di soal</b>
       <p className="skc-p">Kata & pola yang paling sering muncul di soal {lv}, dipecah paket {UKURAN_PAKET}. Satu paket cuma ±4 menit.</p>
       <div className="skc-g">
         {(Object.keys(JENIS_SK) as (keyof typeof JENIS_SK)[]).filter(j => sering[j].isi.length > 0).map(j => {
@@ -398,7 +399,7 @@ function KartuSering({ lv, sering }: { lv: string; sering: Record<keyof typeof J
                 {Array.from({ length: n }, (_, i) => (
                   <i key={i} className={i < beres ? "ok" : i + 1 === berikut ? "now" : ""}>{i < beres ? "✓" : i + 1}</i>
                 ))}
-                <span>{berikut != null ? `Paket ${berikut} dari ${n}` : "Semua paket beres 🎉"}</span>
+                <span>{berikut != null ? `Paket ${berikut} dari ${n}` : "Semua paket beres!"}</span>
               </div>
               <div className="skc-c" lang="ja">{contoh.map(x => <span key={x}>{x}</span>)}{berikut != null && <small>+{paket(isi, berikut).length - contoh.length} lagi</small>}</div>
               <div className="skc-a">
