@@ -153,7 +153,7 @@ function Sheet({ isi, perangkat, onTutup }: { isi: Isi; perangkat: Perangkat; on
         <div className="card sheet psg" role="dialog" aria-modal="true" aria-labelledby="psg-judul">
           <div className="psg-h">
             {/* eslint-disable-next-line @next/next/no-img-element -- ikon statis kecil */}
-            <img src="/icons/icon-192.png" alt="" width={44} height={44} className="psg-ikon" />
+            <img src="/icons/icon-128.webp" alt="" width={44} height={44} className="psg-ikon" />
             <h2 id="psg-judul">{p.judul}</h2>
             <button ref={tutupRef} type="button" className="psg-x" onClick={onTutup} aria-label="Tutup"><X size={18} /></button>
           </div>
@@ -182,7 +182,7 @@ export function KartuPasang({ letak }: { letak: "samping" | "kolom" }) {
       </div>
       <div className="dc-isi">
         {/* eslint-disable-next-line @next/next/no-img-element -- ikon statis kecil */}
-        <img className="psg-ajak-ikon" src="/icons/icon-192.png" alt="" width={52} height={52} />
+        <img className="psg-ajak-ikon" src="/icons/icon-128.webp" alt="" width={52} height={52} />
         <div>
           <div className="dc-t">{hp ? "Pasang Honix di HP-mu" : "Pasang Honix di laptopmu"}</div>
           <div className="dc-s">

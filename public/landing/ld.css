@@ -256,7 +256,7 @@ body:not(.testi) #testi{display:none}
 /* footer */
 .ft{display:grid;grid-template-columns:minmax(0,1.4fr) repeat(3,minmax(0,1fr));gap:32px;padding-top:72px;padding-bottom:40px}
 .ft p{font-size:13.5px;color:var(--dim);line-height:1.6;margin-top:14px;max-width:340px}
-.ft h4{font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);margin-bottom:14px}
+.ft h3{font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);margin-bottom:14px}
 .ft ul{list-style:none;display:flex;flex-direction:column;gap:4px}
 .ft ul a,.ft ul span{display:inline-flex;align-items:center;gap:8px;min-height:36px;font-size:14px;color:var(--muted)}
 .ft ul a:hover{color:var(--text)}
@@ -420,3 +420,8 @@ main,footer{overflow-x:clip}
 .kom{grid-template-columns:minmax(0,1fr);border-radius:24px;padding:26px 20px}
 .kom img{width:150px;margin:0 auto;grid-row:1}
 }
+
+/* Aksesibilitas (Lighthouse, Des 2026) */
+.fin img,.kom img,.sh-hx{height:auto}
+.ft-id a{text-decoration:underline;text-underline-offset:2px}
+.nav .btn-p{background:#cc381e}

@@ -29,7 +29,7 @@ tabs.innerHTML=T.map((x,i)=>`<button class="tab" role="tab" data-i="${i}"><span 
 const subImg=(x,v)=>x.sub.map((s,k)=>s.img?`<div class="sb sbi" data-k="${k}"><img src="${v==='m'?s.imgm:s.img}" alt="Screenshot soal ${s.k}" loading="lazy"></div>`:`<div class="sb" data-k="${k}" role="img" aria-label="Contoh soal ${s.k}">${HXV[s.v]}</div>`).join('');
 tvD.innerHTML=T.map(x=>`<div class="scr">${x.sub?subImg(x,'d'):`<img src="${x.d}" alt="Cuplikan ${x.t}" loading="lazy">`}</div>`).join('');
 tvM.innerHTML=T.map(x=>`<div class="scr${x.fit?' fit':''}">${x.sub?subImg(x,'m'):`<img src="${x.m}" alt="Cuplikan ${x.t}" loading="lazy">`}</div>`).join('');
-const subs=document.createElement('div');subs.className='subs';subs.setAttribute('role','tablist');subs.innerHTML=T.find(x=>x.sub).sub.map((s,k)=>`<button data-k="${k}" lang="ja">${s.k}</button>`).join('');$('.tv').prepend(subs);
+const subs=document.createElement('div');subs.className='subs';subs.setAttribute('role','tablist');subs.innerHTML=T.find(x=>x.sub).sub.map((s,k)=>`<button role="tab" data-k="${k}" lang="ja">${s.k}</button>`).join('');$('.tv').prepend(subs);
 let si=0,sTimer=null,sAuto=true;function setSub(k){si=k;$$('.subs button').forEach((b,j)=>b.classList.toggle('on',j===k));$$('.tv .sb').forEach(im=>im.classList.toggle('on',+im.dataset.k===k))}
 function runSub(){clearInterval(sTimer);if(!T[ti].sub)return;if(sAuto&&!RM)sTimer=setInterval(()=>setSub((si+1)%3),2400)}
 subs.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;sAuto=false;clearInterval(sTimer);setSub(+b.dataset.k)});setSub(0);
@@ -69,7 +69,7 @@ $('#tg').addEventListener('click',e=>{const b=e.target.closest('button');if(b){s
 /* ---------- install ---------- */
 const ic=(id)=>`<svg><use href="#${id}"></use></svg>`;
 function instLabel(){return st.inst?['Buka aplikasi','i-open']:st.dev==='ios'?['Pasang di iPhone','i-inst']:st.dev==='macsafari'?['Pasang di Mac','i-inst']:['Pasang aplikasi','i-inst']}
-function icCard(){const I='<img src="/icons/icon-192.png" alt="">';
+function icCard(){const I='<img src="/icons/icon-128.webp" alt="" width="128" height="128">';
  if(st.inst)return `${I}<div class="ic-t"><b>Honix udah terpasang</b><span class="ic-ok">✓ Buka dari ikon Honix di layar utama</span></div><button class="btn btn-p" data-install="">${ic('i-open')}Buka aplikasi</button>`;
  if(st.dev==='ios')return `${I}<div class="ic-t"><b>Pasang di iPhone / iPad</b><span>Lewat Safari, 3 langkah</span></div><button class="btn btn-p" data-install="">${ic('i-share')}Lihat caranya</button>`;
  if(st.dev==='iosother')return `${I}<div class="ic-t"><b>Buka di Safari dulu ya</b><span>Browser di dalam aplikasi ini gak bisa masang Honix</span></div><button class="btn btn-p" data-install="">${ic('i-copy')}Salin link</button>`;
@@ -97,7 +97,7 @@ macsafari:()=>`<div class="sh-h">Pasang Honix di Mac</div><p class="sh-p">Safari
 <p class="sh-p">Atau tetap pakai Safari:</p>
 <ol class="ios"><li><b>Klik File di bar menu atas</b><small>Pastikan jendela Safari yang buka Honix lagi aktif.</small></li><li><b>Pilih "Tambahkan ke Dock"</b><small>Butuh macOS Sonoma (14) atau lebih baru.</small></li><li><b>Klik Tambahkan</b><small>Honix muncul di Dock &amp; Launchpad, kebuka di jendela sendiri.</small></li></ol>
 <div class="sh-a"><button class="btn btn-p btn-w" data-close="">Oke</button></div>`,
-ok:()=>`<div class="ok-c"><img class="sh-hx" src="/honix/01-senang.png" alt=""><div class="sh-h">Honix udah terpasang!</div><p class="sh-p">${st.dev==='android'?'Ikonnya udah ada di layar utama HP kamu.':'Ikonnya ada di menu aplikasi atau dock. Bisa langsung kamu buka.'}</p>
+ok:()=>`<div class="ok-c"><img class="sh-hx" src="/landing/img/honix-senang.webp" alt="" width="560" height="560"><div class="sh-h">Honix udah terpasang!</div><p class="sh-p">${st.dev==='android'?'Ikonnya udah ada di layar utama HP kamu.':'Ikonnya ada di menu aplikasi atau dock. Bisa langsung kamu buka.'}</p>
 <div class="sh-a"><button class="btn btn-p btn-w" data-act="open">${ic('i-open')}Buka aplikasi</button><button class="btn btn-g btn-w" data-close="">Nanti aja</button></div></div>`};
 /* Chrome/Edge kadang belum ngasih izin pasang pas tombol diklik (baru buka
    halaman) — klik itu sendiri bikin dia siap. Tunggu sebentar biar tetap
