@@ -109,7 +109,7 @@ async function install(){
  if(st.dev==='ios'||st.dev==='iosother'||st.dev==='other'||st.dev==='macsafari')return sheet(SH[st.dev]());
  if(nunggu)return;
  if(!deferred){nunggu=true;say('Nyiapin pemasangan…');await tungguSiap(3500);nunggu=false}
- if(deferred){deferred.prompt();const r=await deferred.userChoice;deferred=null;if(r.outcome==='accepted'){st.inst=true;render();sheet(SH.ok())}return}
+ if(deferred){deferred.prompt();const r=await deferred.userChoice;deferred=null;if(r.outcome==='accepted'){st.inst=true;try{window.va&&window.va('event',{name:'pasang_app',data:{dari:'landing'}})}catch(e){}render();sheet(SH.ok())}return}
  sheet(SH.other())}
 ov.addEventListener('click',e=>{if(e.target===ov||e.target.closest('[data-close]'))close();const c=e.target.closest('[data-copy]');if(c){navigator.clipboard?.writeText('https://www.honixjlpt.com').catch(()=>{});c.innerHTML='✓ Disalin';c.classList.replace('btn-p','btn-s')}});
 addEventListener('keydown',e=>{if(e.key==='Escape')close()});

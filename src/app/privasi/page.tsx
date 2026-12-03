@@ -25,7 +25,7 @@ const BAGIAN: Bagian[] = [
         <li><b>Transaksi:</b> nomor pesanan, paket, nominal, status, waktu, dan notifikasi pembayaran dari iPaymu (buat audit). <b>Kami tidak menyimpan data kartu, rekening, atau PIN</b> — itu ditangani iPaymu.</li>
         <li><b>Pengaturan di perangkat:</b> beberapa preferensi (mis. pengaturan Honix, tutorial yang sudah dilihat) disimpan juga di browser kamu (localStorage) supaya aplikasi cepat terbuka.</li>
       </ul>
-      <p>Kami <b>tidak</b> memakai iklan, pelacak analytics pihak ketiga, atau cookie iklan. Cookie yang ada hanya cookie login supaya kamu tetap masuk.</p>
+      <p>Kami <b>tidak</b> memakai iklan atau cookie iklan. Cookie yang ada hanya cookie login supaya kamu tetap masuk. Untuk tahu halaman mana yang dipakai dan di mana orang kesulitan (mis. berapa yang membuka halaman harga atau menekan tombol bayar), kami menghitung kunjungan secara <b>anonim</b> lewat Vercel Web Analytics — tanpa cookie, tanpa nama atau email, dan tidak dipakai untuk iklan.</p>
     </>,
   },
   {
@@ -44,7 +44,7 @@ const BAGIAN: Bagian[] = [
       <p>Kami tidak menjual data kamu. Data hanya diproses oleh penyedia layanan yang dibutuhkan untuk menjalankan aplikasi:</p>
       <ul>
         <li><b>Supabase</b> — database, login, dan penyimpanan file.</li>
-        <li><b>Vercel</b> — server tempat aplikasi berjalan.</li>
+        <li><b>Vercel</b> — server tempat aplikasi berjalan, dan penghitung kunjungan anonim (Web Analytics).</li>
         <li><b>Anthropic (Claude)</b> — model AI untuk chat Sensei, furigana, dan lembar tugas. Saat kamu memakai fitur ini, pertanyaanmu dan teks soal yang relevan dikirim ke Anthropic untuk diproses. Untuk chat Sensei, ikut dikirim ringkasan progres belajarmu (level target, sisa hari ke ujian, akurasi per bagian, kata dan pola yang sering salah, streak, dan menit belajar seminggu terakhir), tanpa nama dan email. Jangan masukkan data pribadi sensitif ke chat.</li>
         <li><b>iPaymu</b> — pemrosesan pembayaran.</li>
         <li><b>Resend</b> — mengirim email pemberitahuan ke admin, mis. saat kamu mengganti level target (berisi email, nama, dan alasanmu).</li>

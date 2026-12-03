@@ -1,6 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { track } from "@vercel/analytics";
 import { deteksiPerangkat, type Perangkat } from "./pasang-aturan";
 
 /**
@@ -122,7 +123,7 @@ export async function pasangLangsung(): Promise<"accepted" | "dismissed" | "sibu
   tunda = null;                       // prompt cuma bisa dipakai sekali
   await p.prompt();
   const { outcome } = await p.userChoice;
-  if (outcome === "accepted") tulis(K_PASANG, true);
+  if (outcome === "accepted") { tulis(K_PASANG, true); track("pasang_app", { dari: "app" }); }
   kabar();
   return outcome;
 }
