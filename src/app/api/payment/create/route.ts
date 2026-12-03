@@ -3,6 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 import { createClient as createAdmin } from "@supabase/supabase-js";
 import { PAKET, adalahPaket, buatOrderId } from "@/lib/paket";
 import { buatPembayaranIpaymu, konfigIpaymu } from "@/lib/ipaymu";
+import { kabarAdmin } from "@/lib/kabar-admin";
 
 /* Gateway yang dipakai: GATEWAY_BAYAR=ipaymu → iPaymu (halaman bayar redirect),
    selain itu Midtrans Snap. Jalur Midtrans sengaja gak dibuang — kalau akunnya
@@ -97,6 +98,7 @@ export async function POST(req: NextRequest) {
       });
       if (!ok || !hasil.Data?.Url) {
         console.error("[payment] iPaymu nolak:", hasil);
+        await kabarAdmin({ jenis: "ditolak-gateway", paket: paket.nama, harga: paket.harga, orderId, pesan: String(hasil?.Message ?? JSON.stringify(hasil)) });
         await admin().from("transaksi")
           .update({ status: "gagal", midtrans: { gateway: "ipaymu", tolak: hasil }, diperbarui: new Date().toISOString() })
           .eq("order_id", orderId);

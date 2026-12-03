@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import { PAKET, adalahPaket } from "@/lib/paket";
 import { cekTransaksiIpaymu, konfigIpaymu } from "@/lib/ipaymu";
+import { kabarAdmin } from "@/lib/kabar-admin";
 import { bacaIsiCallback, samaAman, statusDariKode, tandaTanganCallback } from "@/lib/ipaymu-aturan";
 
 /**
@@ -100,6 +101,7 @@ export async function POST(req: NextRequest) {
     if (Math.round(Number(d.Amount)) !== paket.harga) {
       console.error(`[ipaymu] nominal gak cocok buat ${orderId}: dibayar ${d.Amount}, harga ${paket.harga}`);
       await sb.from("transaksi").update({ status: "gagal", midtrans: catatan, diperbarui: kini }).eq("order_id", orderId);
+      await kabarAdmin({ jenis: "nominal-beda", paket: paket.nama, harga: paket.harga, dibayar: Number(d.Amount), orderId });
       return OK();
     }
 
@@ -117,10 +119,12 @@ export async function POST(req: NextRequest) {
     if (eAktif) {
       console.error("[ipaymu] gagal aktifkan Pro:", eAktif.message);
       await sb.from("transaksi").update({ status: tx.status, diperbarui: new Date().toISOString() }).eq("order_id", orderId);
+      await kabarAdmin({ jenis: "aktivasi-gagal", paket: paket.nama, harga: paket.harga, orderId, pesan: eAktif.message });
       return NextResponse.json({ error: "Aktivasi gagal" }, { status: 500 });
     }
 
     console.log(`[ipaymu] Pro aktif buat ${tx.user_id} · ${paket.id} · ` + (paket.bulan === null ? "selamanya" : `sampai ${sampai}`));
+    await kabarAdmin({ jenis: "lunas", paket: paket.nama, harga: paket.harga, orderId, sampai: paket.bulan === null ? null : String(sampai ?? "") });
     return OK();
   } catch (e) {
     console.error("[ipaymu] error:", e);
