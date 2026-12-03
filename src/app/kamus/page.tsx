@@ -18,6 +18,7 @@ import {
 import { useUserStats } from "@/lib/use-user-stats";
 import { JatahHabisDialog } from "@/components/pembayaran/JatahHabis";
 import { bacaKuotaHabis, type KuotaHabis } from "@/lib/kuota-habis";
+import { IkonHonix } from "@/components/ikon/IkonHonix";
 
 type Level = "N1" | "N2" | "N3" | "N4" | "N5";
 type LevelFilter = Level | "ALL";
@@ -583,7 +584,7 @@ export default function Kamus() {
               <div className="kk-modal-body">
                 {addErr && (
                   <p style={{ color: "var(--accent-rose)", fontSize: 12, margin: 0, padding: "8px 12px", background: "rgba(164,36,59,0.08)", borderRadius: 8 }}>
-                    ⚠️ {addErr}
+                    <IkonHonix nama="peringatan" className="ikh-teks" />{addErr}
                   </p>
                 )}
                 <FieldGroup label="Kanji / Kata">

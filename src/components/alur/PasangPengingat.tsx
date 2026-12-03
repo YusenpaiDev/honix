@@ -7,6 +7,7 @@ import { buatIcs } from "@/lib/pengingat-ics";
 import { tanggalLokal } from "@/lib/aktivitas";
 import { fiturLive } from "@/lib/kurikulum-config";
 import { PACE_MISI, tingkatPace } from "@/lib/misi-harian";
+import { IkonHonix } from "@/components/ikon/IkonHonix";
 
 const KUNCI = "honix:jam-pengingat";
 const bacaJam = () => { try { return localStorage.getItem(KUNCI) || "19:00"; } catch { return "19:00"; } };
@@ -36,7 +37,7 @@ export function PasangPengingat({ menit: pace }: { menit: number }) {
   return (
     <div className="rbk">
       <div className="pgi">
-        <div className="pgi-t">📅 Pasang pengingat di kalender HP</div>
+        <div className="pgi-t"><IkonHonix nama="kalender" className="ikh-teks" warna />Pasang pengingat di kalender HP</div>
         <p className="pgi-p">
           HP-mu yang ngingetin tiap hari di jam pilihanmu (misi {menit} menit), plus {ulangan ? "ulangan tiap Senin" : "tes mini tiap Sabtu"}.
           Gak butuh izin notifikasi, dan bisa dihapus kapan aja dari aplikasi kalender.

@@ -23,6 +23,7 @@ import { JUMLAH_TERATAS, labelKeluar, teratas } from "@/lib/sering-keluar";
 import { HonixTurHalaman } from "@/components/honix/HonixTurHalaman";
 import { LANGKAH_KOTOBA } from "@/lib/tur-materi";
 import "@/styles/sering-keluar.css";
+import { IkonHonix } from "@/components/ikon/IkonHonix";
 
 /** Kelompok bayangan buat filter "Sering keluar" (bukan baris kana beneran). */
 const SERING = "__sering";
@@ -332,14 +333,14 @@ function KotobaIsi({ deck, stats }: { deck: Deck; stats: UserStats }) {
 
           <div className="kv-fbar">
             <div className="kv-search"><Search size={15} /><input placeholder="Cari kata / bacaan / arti…" value={query} onChange={e => setQuery(e.target.value)} /></div>
-            <div className="kv-src">📚 Sumber: <b>{deck.source}</b></div>
+            <div className="kv-src"><IkonHonix nama="dokkai" className="ikh-teks" />Sumber: <b>{deck.source}</b></div>
           </div>
 
           <div className="kv-chips">
             <button className={`chip${statusF === "all" ? " on" : ""}`} onClick={() => setStatusF("all")}>Semua <span className="n">{DATA.length}</span></button>
             {top.length > 0 && (
               <button className={`chip chip-sk${statusF === "sering" ? " on" : ""}`} data-tur="kv-sering" onClick={() => setStatusF(s => s === "sering" ? "all" : "sering")}>
-                🔥 Sering keluar <span className="n">{Math.min(top.length, JUMLAH_TERATAS)}</span>
+                <IkonHonix nama="api" className="ikh-teks" warna />Sering keluar <span className="n">{Math.min(top.length, JUMLAH_TERATAS)}</span>
               </button>
             )}
             <button className={`chip wrong${statusF === "wrong" ? " on" : ""}`} onClick={() => setStatusF("wrong")}><span className="d d-wrong" />Sering salah <span className="n">{summary.wrong}</span></button>
@@ -366,7 +367,7 @@ function KotobaIsi({ deck, stats }: { deck: Deck; stats: UserStats }) {
                     <div className="kv-uhead" onClick={() => toggleGrup(g.name)}>
                       <ChevronRight size={14} className="kv-chev" />
                       <span className="kv-ut">
-                        {bayangan ? <>🔥 Paling sering keluar di soal <span className="thid">urut dari yang paling sering</span></>
+                        {bayangan ? <><IkonHonix nama="api" className="ikh-teks" warna />Paling sering keluar di soal <span className="thid">urut dari yang paling sering</span></>
                           : <>{th?.label ? `${th.label} · ` : ""}{g.name.replace(/ 合う$/, "")}{th?.jp && <span className="jpt"> {th.jp}</span>} {th?.id && <span className="thid">{th.id}</span>}</>}
                         <span className="cnt">{g.total} kata</span>
                       </span>
@@ -436,7 +437,7 @@ function KotobaIsi({ deck, stats }: { deck: Deck; stats: UserStats }) {
                     <button className="btn btn-p" onClick={() => openFlash([sel])}><Zap size={13} /> Flash kata ini</button>
                     <button className="btn btn-g" onClick={() => openFlash(DATA.filter(w => w.group === sel.group))}>Flash unit</button>
                   </div>
-                  <button className={`kv-det-fav${favs.has(sel.word) ? " on" : ""}`} onClick={() => toggleFav(sel)}><Star size={14} fill={favs.has(sel.word) ? "currentColor" : "none"} /> {favs.has(sel.word) ? "Tersimpan di Kamus" : "Simpan ⭐ ke Kamus"}</button>
+                  <button className={`kv-det-fav${favs.has(sel.word) ? " on" : ""}`} onClick={() => toggleFav(sel)}><Star size={14} fill={favs.has(sel.word) ? "currentColor" : "none"} /> {favs.has(sel.word) ? "Tersimpan di Kamus" : "Simpan ke Kamus"}</button>
                 </div>
               ) : (
                 <div className="kv-det card kv-det-empty"><div className="kv-det-glyph">語</div><p>Ketuk salah satu kata buat lihat detail — bacaan, arti, contoh, dan progres hafalanmu.</p></div>

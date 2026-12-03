@@ -14,6 +14,7 @@ import { Penempatan } from "@/components/kurikulum/Penempatan";
 import { fiturLive } from "@/lib/kurikulum-config";
 import { CaraKerja } from "@/components/alur/CaraKerja";
 import { KUNCI_OB_SELESAI } from "@/lib/kenalan";
+import { IkonHonix, KotakIkon } from "@/components/ikon/IkonHonix";
 
 /* Tes penempatan nyelip setelah pace, sebelum janji (HANDOFF-kurikulum §1):
    verdict janji butuh sisa materi, jadi tes dulu baru janji. */
@@ -32,9 +33,9 @@ const LEVELS: { v: Lv; name: string; tag?: string; d: string }[] = [
   { v: "N1", name: "Mahir", d: "Nyaris native — teks akademik, nuansa halus, idiom." },
 ];
 const GOALS = [
-  { v: 10, t: "🌱 Santai", s: "10 menit · ~8 soal per hari" },
-  { v: 20, t: "🔥 Rutin", s: "20 menit · ~15 soal per hari" },
-  { v: 40, t: "⚡ Serius — 40+ menit", s: "~35 soal · buat yang deket ujian", wide: true },
+  { v: 10, t: "Santai", ik: "tunas" as const, s: "10 menit · ~8 soal per hari" },
+  { v: 20, t: "Rutin", ik: "api" as const, s: "20 menit · ~15 soal per hari" },
+  { v: 40, t: "Serius — 40+ menit", ik: "kilat" as const, s: "~35 soal · buat yang deket ujian", wide: true },
 ];
 
 const LS_KEY = "jlpt-onboarding-v1";
@@ -143,16 +144,17 @@ export default function Onboarding() {
             <section className="ob-step">
               <HonixWelcome />
               <div className="ob-wart">
-                <div className="ob-wmark">解</div>
-                <div><div className="ob-wname">JLPT <span>Solver</span></div><div className="ob-wtag">日本語能力試験 · AI study buddy</div></div>
+                {/* eslint-disable-next-line @next/next/no-img-element -- logo statis kecil */}
+                <img className="ob-wmark" src="/icons/icon-128.webp" alt="" width={56} height={56} />
+                <div><div className="ob-wname">Honix <span>JLPT</span></div><div className="ob-wtag">日本語能力試験 · Belajar JLPT</div></div>
               </div>
-              <h1 className="ob-h1">Selamat datang! 👋</h1>
+              <h1 className="ob-h1">Selamat datang!</h1>
               <p className="ob-sub">Latihan format JLPT + pembahasan lengkap. Sebelum mulai, siapin dulu profil belajarmu — <b>1 menit aja</b>, dan semua bisa diganti nanti di Pengaturan.</p>
               <div className="ob-feat">
-                <div className="ob-wf"><span className="ob-wfic">⚡</span>Latihan kilat Bunpou & Kotoba tiap hari</div>
-                <div className="ob-wf"><span className="ob-wfic">✍️</span>Bank Soal: set latihan format JLPT per level</div>
-                <div className="ob-wf"><span className="ob-wfic">🎧</span>Latihan listening 聴解 dengan audio</div>
-                <div className="ob-wf"><span className="ob-wfic">📖</span>Kamus kotoba pribadi + flashcard</div>
+                <div className="ob-wf"><KotakIkon nama="kilat" size={32} />Latihan kilat Bunpou & Kotoba tiap hari</div>
+                <div className="ob-wf"><KotakIkon nama="soal" size={32} />Bank Soal: set latihan format JLPT per level</div>
+                <div className="ob-wf"><KotakIkon nama="choukai" size={32} />Latihan listening 聴解 dengan audio</div>
+                <div className="ob-wf"><KotakIkon nama="kotoba" size={32} />Kamus kotoba pribadi + flashcard</div>
               </div>
               <div className="ob-foot"><button className="ob-btn ob-btn-p" onClick={() => go(1)}>Mulai →</button></div>
             </section>
@@ -205,7 +207,7 @@ export default function Onboarding() {
               <div className="ob-chips">
                 {GOALS.map(g => (
                   <button key={g.v} className={`ob-chip${g.wide ? " wide" : ""}${goal === g.v ? " sel" : ""}`} onClick={() => setGoal(g.v)}>
-                    <div className="ob-cht">{g.t}</div><div className="ob-chs">{g.s}</div>
+                    <div className="ob-cht"><IkonHonix nama={g.ik} className="ikh-teks" warna />{g.t}</div><div className="ob-chs">{g.s}</div>
                   </button>
                 ))}
               </div>
@@ -230,7 +232,7 @@ export default function Onboarding() {
                 ))}
               </div>
               <div className="ob-glyph">頑張って!</div>
-              <h1 className="ob-h1">Siap berangkat 🎌</h1>
+              <h1 className="ob-h1">Siap berangkat!</h1>
               <p className="ob-sub">Profil belajarmu udah kesimpen. Mulai dari mana nih?</p>
               <div className="ob-sum">
                 <div className="ob-sumr"><span className="k">TARGET LEVEL</span><span className="v">{level ? `${level} — ${LV_NAME[level]}` : "—"}</span></div>

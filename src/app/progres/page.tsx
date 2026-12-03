@@ -24,6 +24,7 @@ import { UlanganTab } from "@/components/kurikulum/Ulangan";
 import { PerkiraanSkor } from "@/components/kurikulum/Perkiraan";
 import { SimulasiTab } from "@/components/kurikulum/Simulasi";
 import { fiturLive } from "@/lib/kurikulum-config";
+import { IkonHonix, type NamaIkon } from "@/components/ikon/IkonHonix";
 
 type Tab = "log" | "stat" | "waktu" | "tes" | "ulangan" | "perkiraan" | "simulasi";
 
@@ -68,11 +69,12 @@ function sessType(s: Sess): SType {
   if (s.kind === "drill") return "drill";
   return "foto";
 }
-const TYPE_META: Record<SType, { icon: string; tag: string; ic: string; tt: string }> = {
-  exam:    { icon: "✍️", tag: "BANK SOAL",     ic: "pr-ic-exam", tt: "pr-tt-exam" },
-  choukai: { icon: "🎧", tag: "CHOUKAI",       ic: "pr-ic-cho",  tt: "pr-tt-cho" },
-  drill:   { icon: "⚡", tag: "DRILL",         ic: "pr-ic-drill", tt: "pr-tt-drill" },
-  foto:    { icon: "📷", tag: "ANALISIS FOTO", ic: "pr-ic-foto", tt: "pr-tt-foto" },
+/* foto = riwayat lama dari fitur Analisis Foto (udah dicabut) — tetap tampil, labelnya netral. */
+const TYPE_META: Record<SType, { icon: NamaIkon; warna: string; tag: string; ic: string; tt: string }> = {
+  exam:    { icon: "soal",    warna: "var(--ikh-pt)",     tag: "BANK SOAL", ic: "pr-ic-exam", tt: "pr-tt-exam" },
+  choukai: { icon: "choukai", warna: "var(--ikh-violet)", tag: "CHOUKAI",   ic: "pr-ic-cho",  tt: "pr-tt-cho" },
+  drill:   { icon: "kilat",   warna: "var(--ikh-amber)",  tag: "DRILL",     ic: "pr-ic-drill", tt: "pr-tt-drill" },
+  foto:    { icon: "dokkai",  warna: "var(--ikh-teal)",   tag: "LATIHAN",   ic: "pr-ic-foto", tt: "pr-tt-foto" },
 };
 function tone(pct: number) { return pct >= 75 ? "good" : pct >= 65 ? "mid" : "bad"; }
 /** Judul singkat — tanpa nama sesi ujian asli (lihat judul-set.ts). */
@@ -269,8 +271,8 @@ function Progres() {
         ) : (
           <>
             <div className="pr-filters">
-              {([["all", "Semua"], ["exam", "✍️ Bank Soal"], ["choukai", "🎧 Choukai"]] as const).map(([v, l]) => (
-                <button key={v} type="button" className={`pr-fchip${typeF === v ? " on" : ""}`} onClick={() => setTypeF(v as typeof typeF)}>{l}</button>
+              {([["all", "Semua", null], ["exam", "Bank Soal", "soal"], ["choukai", "Choukai", "choukai"]] as const).map(([v, l, ik]) => (
+                <button key={v} type="button" className={`pr-fchip${typeF === v ? " on" : ""}`} onClick={() => setTypeF(v as typeof typeF)}>{ik && <IkonHonix nama={ik} className="ikh-teks" />}{l}</button>
               ))}
               {levelsPresent.length > 1 && <span className="pr-fsep" />}
               {levelsPresent.length > 1 && levelsPresent.map(lv => (
@@ -301,7 +303,7 @@ function Progres() {
                         const href = t === "choukai" ? `/choukai/${s.id}` : `/analisis-foto?session=${s.id}`;
                         return (
                           <Link key={s.id} href={href} className={`pr-sess ${tn}`}>
-                            <div className={`pr-sess-ic ${meta.ic}`}>{meta.icon}</div>
+                            <div className={`pr-sess-ic ${meta.ic}`}><IkonHonix nama={meta.icon} size={20} warna={meta.warna} /></div>
                             <div className="pr-sess-m">
                               <div className="pr-sess-t"><span className="pr-jpt">{shortTitle(s.title)}</span> <span className={`pr-typetag ${meta.tt}`}>{meta.tag}</span>{inProg && <span className="pr-typetag" style={{ background: "rgba(212,160,74,0.14)", color: "var(--warning)", borderColor: "rgba(212,160,74,0.4)" }}>sedang dikerjain</span>}</div>
                               <div className="pr-sess-s">{hasPracticeDate(s) ? timeStr(activityAt(s)) : "Waktu latihan belum tercatat"} <span className="pr-dot" /> {s.total} soal</div>
@@ -326,7 +328,7 @@ function Progres() {
                       <div key={i} className="pr-wkc"><div className={`pr-wkb${w.n === 0 ? " mut" : ""}${w.now ? " now" : ""}`} style={{ height: `${Math.max(6, w.h)}%` }} /><span className={`pr-wkl${w.now ? " now" : ""}`}>{w.l}</span></div>
                     ))}
                   </div>
-                  <div className="pr-wknote"><b>{activeDays} dari 7 hari</b> aktif · streak {streak} hari 🔥</div>
+                  <div className="pr-wknote"><b>{activeDays} dari 7 hari</b> aktif · streak {streak} hari</div>
                 </div>
 
                 <div className="glass-card pr-scard">

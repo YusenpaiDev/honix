@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { KotakIkon, adalahIkon } from "@/components/ikon/IkonHonix";
 import { X } from "lucide-react";
 import { usePeringatan } from "@/lib/peringatan";
 import { useTandaHarian } from "@/lib/tanda-harian";
@@ -24,7 +25,7 @@ export function PeringatanBanner() {
 
   return (
     <div className={`peringatan-banner ${utama.tingkat}`} role="status">
-      <span className="pb-ic" aria-hidden>{utama.ikon}</span>
+      {adalahIkon(utama.ikon) && <KotakIkon nama={utama.ikon} size={34} className="pb-ic" />}
       <div className="pb-teks">
         <strong className="pb-judul">{utama.judul}</strong>
         <span className="pb-pesan">{utama.pesan}</span>

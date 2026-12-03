@@ -22,6 +22,7 @@ import { Strip } from "@/components/kurikulum/Bagian";
 import { judulUlangan, unitUlangan } from "@/components/kurikulum/Ulangan";
 import { MomenKurikulum, type IsiMomen } from "@/components/kurikulum/Momen";
 import { KUNCI_ADA_ULANGAN, KUNCI_LEWAT_ULANGAN } from "@/lib/peringatan-kurikulum";
+import { IkonHonix } from "@/components/ikon/IkonHonix";
 
 const BOLONG: Record<AlasanBolong, [string, string]> = {
   sibuk: ["Lagi sibuk", "Wajar. Gimana kalau turun ke Santai 10 menit dulu? Bisa naik lagi kapan aja."],
@@ -137,7 +138,7 @@ export function MisiHarian({ level, rekorStreak, sesi }: {
     && !ku.ulangan.some(u => u.minggu === senin) && !lewatSenin && baca(KUNCI_LEWAT) !== senin;
   /* Kurikulum level ini belum jalan → ajakan tes penempatan di kartu misi. */
   const ajakPenempatan = k.siap && k.belumMulai && fiturLive("kurikulum") ? (
-    <p className="misi-p">🧭 Kurikulum {level} kamu belum jalan. <Link href="/penempatan">{fiturLive("penempatan") ? "Mulai tes penempatan ±15 menit →" : "Mulai kurikulum →"}</Link> biar misi harian ngikutin jadwal sampai hari ujian.</p>
+    <p className="misi-p"><IkonHonix nama="misi" className="ikh-teks" warna />Kurikulum {level} kamu belum jalan. <Link href="/penempatan">{fiturLive("penempatan") ? "Mulai tes penempatan ±15 menit →" : "Mulai kurikulum →"}</Link> biar misi harian ngikutin jadwal sampai hari ujian.</p>
   ) : null;
   const selesai = berikut === null;
   let kartu: React.ReactNode;
@@ -282,7 +283,7 @@ export function MisiHarian({ level, rekorStreak, sesi }: {
                   {m.tingkat === "santai"
                     ? <button type="button" className="btn btn-p" onClick={() => m.jawabBolong(pilih, false)}>Oke, 5 menit</button>
                     : <>
-                        <button type="button" className="btn btn-p" onClick={() => m.jawabBolong(pilih, true)}>Turunin ke 🌱 Santai · 10 menit</button>
+                        <button type="button" className="btn btn-p" onClick={() => m.jawabBolong(pilih, true)}>Turunin ke Santai · 10 menit</button>
                         <button type="button" className="btn btn-g" onClick={() => m.jawabBolong(pilih, false)}>Tetap {P.e} {P.t}</button>
                       </>}
                 </div>

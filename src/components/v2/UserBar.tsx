@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useEffect, useState } from "react";
+import { KotakIkon, adalahIkon } from "@/components/ikon/IkonHonix";
 import Link from "next/link";
 import Image from "next/image";
 import { Sparkles, Bell, Settings, CreditCard } from "lucide-react";
@@ -150,12 +151,12 @@ export function UserBar({
                 <div className="notif-pop-head">Notifikasi</div>
                 {daftar.length === 0 ? (
                   <div className="notif-empty">
-                    {loaded ? "Semua aman — gak ada yang perlu dikejar 🎉" : "Sebentar…"}
+                    {loaded ? "Semua aman — gak ada yang perlu dikejar." : "Sebentar…"}
                   </div>
                 ) : (
                   daftar.map(n => (
                     <div key={n.id} className={`notif-item ${n.tingkat}`}>
-                      <span className="notif-ic" aria-hidden>{n.ikon}</span>
+                      {adalahIkon(n.ikon) && <KotakIkon nama={n.ikon} size={30} className="notif-ic" />}
                       <div className="notif-body">
                         <div className="notif-t">{n.judul}</div>
                         <div className="notif-d">{n.pesan}</div>

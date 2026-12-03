@@ -21,6 +21,7 @@ import { useTeknikDisembunyikan } from "@/lib/use-teknik";
 import { MessageCircle, NotebookPen } from "lucide-react";
 import { PanelBelajar, type PerintahPanel, type TabPanel } from "@/components/latihan/PanelBelajar";
 import { SeleksiAksi } from "@/components/latihan/SeleksiAksi";
+import { IkonHonix } from "@/components/ikon/IkonHonix";
 
 
 interface Ex { jp: string; highlight: string; id: string; }
@@ -345,7 +346,7 @@ function KilatPlayer({ level }: { level: string }) {
         <div className="sum on">
           <div className="sum-hero">
             <div className="sum-jp">お疲れ様</div>
-            <h1 className="sum-h">{wrongPats.length ? "Latihan kilat selesai" : "Semua benar 🎉"}</h1>
+            <h1 className="sum-h">{wrongPats.length ? "Latihan kilat selesai" : "Semua benar!"}</h1>
             <p className="sum-p">{qs.length} soal · Bunpou {level}</p>
           </div>
           <div className="sum-stats">
@@ -356,7 +357,7 @@ function KilatPlayer({ level }: { level: string }) {
           </div>
           <div className="sum-grid">
             <div className="scard">
-              <div className="scard-h">Rekap jawaban <span className="r" style={{ color: wrongPats.length ? "var(--danger2)" : "var(--success2)" }}>{wrongPats.length ? `${wrongPats.length} pola perlu diulang` : "Semua benar 🎉"}</span></div>
+              <div className="scard-h">Rekap jawaban <span className="r" style={{ color: wrongPats.length ? "var(--danger2)" : "var(--success2)" }}>{wrongPats.length ? `${wrongPats.length} pola perlu diulang` : "Semua benar!"}</span></div>
               {log.map((r, n) => (
                 <div className="rrow" key={n}>
                   <span className={`rmark ${r.correct ? "rm-ok" : "rm-no"}`}>{r.correct ? "✓" : "✕"}</span>
@@ -368,7 +369,7 @@ function KilatPlayer({ level }: { level: string }) {
             <div>
               {mastered.length > 0 && (
                 <div className="scard mast" style={{ marginBottom: 16 }}>
-                  <div className="scard-h" style={{ color: "var(--success2)" }}>Naik jadi dikuasai 🎉</div>
+                  <div className="scard-h" style={{ color: "var(--success2)" }}>Naik jadi dikuasai <IkonHonix nama="rayakan" className="ikh-teks-kanan" warna /></div>
                   {mastered.map((r, n) => <div className="mast-i" key={n}><span className="mast-gm">{r.gm}</span><span className="mast-arrow">streak <b>{r.streak}×</b> → dikuasai</span></div>)}
                 </div>
               )}
@@ -386,8 +387,8 @@ function KilatPlayer({ level }: { level: string }) {
           </div>
           <div className="sum-act">
             {wrongPats.length > 0
-              ? <button className="btn btn-p" onClick={drillSalah}>⚡ Drill {wrongPats.length} pola yang salah</button>
-              : <button className="btn btn-p" onClick={sesiLagi}>⚡ Sesi lagi</button>}
+              ? <button className="btn btn-p" onClick={drillSalah}><IkonHonix nama="kilat" className="ikh-teks" />Drill {wrongPats.length} pola yang salah</button>
+              : <button className="btn btn-p" onClick={sesiLagi}><IkonHonix nama="kilat" className="ikh-teks" />Sesi lagi</button>}
             {polaBanding && <button className="btn btn-g" onClick={() => router.push(`/materi/bunpou?banding=${polaBanding.id}`)}>Bandingin {polaBanding.pattern} sama yang mirip</button>}
             <button className="btn btn-g" onClick={() => router.push("/materi/bunpou")}>Kembali ke Bunpou</button>
           </div>
@@ -415,7 +416,7 @@ function KilatPlayer({ level }: { level: string }) {
           </div>
           <div className="top-right">
             <span className="tcount">{idx + 1} <span className="s">/ {qs.length}</span></span>
-            <span className="tstreak">🔥 {streak} benar berturut</span>
+            <span className="tstreak"><IkonHonix nama="api" className="ikh-teks" warna />{streak} benar berturut</span>
             <button className="tx" title="Keluar" onClick={() => router.push("/materi/bunpou")}>✕</button>
           </div>
         </div>
@@ -424,7 +425,7 @@ function KilatPlayer({ level }: { level: string }) {
       {q && (
         <div className="stage" ref={stageRef}>
           <div className="qmeta">
-            {q.status === "wrong" && <span className="qtag qt-weak">⚠️ SERING SALAH</span>}
+            {q.status === "wrong" && <span className="qtag qt-weak"><IkonHonix nama="peringatan" className="ikh-teks" />SERING SALAH</span>}
             <span className="qtag qt-fn">{q.groupJp} · {q.groupName.toUpperCase()}</span>
             <span className="why" dangerouslySetInnerHTML={{ __html: q.why }} />
           </div>
