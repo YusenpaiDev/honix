@@ -130,7 +130,7 @@ export default function Login() {
           <Link href="/" className="lg-brand">
             <div className="lg-brand-mark">
               {/* eslint-disable-next-line @next/next/no-img-element -- ikon statis kecil */}
-              <img src="/icons/icon-192.png" alt="" width={34} height={34} />
+              <img src="/icons/icon-128.webp" alt="" width={34} height={34} />
             </div>
             <div className="lg-brand-text">
               <span className="lg-brand-name">Honix</span>
