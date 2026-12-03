@@ -24,3 +24,18 @@ Semua UI pakai `src/components/ikon/IkonHonix.tsx`, bukan emoji.
 Audit sisa emoji di UI (grep emoji di `src/`).
 
 ## 4. Fitur "Belum paham?" — lihat `2026-12-03-jelasin-lebih-mudah.md`
+
+## 5. HP (Safari iOS): halaman ke-refresh sendiri pas lagi scroll
+Bikin bete, apalagi pas lagi ngerjain soal (jawaban/posisi bisa ilang).
+Yang udah dicek:
+- Pull-to-refresh udah dimatiin (`overscroll-behavior-y: none` di `globals.css`).
+- `sw.js` gak maksa reload. Gak ada `location.reload()` otomatis.
+Dugaan kuat: **Safari kehabisan memori, jadi tab-nya dibunuh terus dimuat ulang**.
+Player soal di `analisis-foto/page.tsx` (2300+ baris) nge-render semua soal sekaligus
+(furigana, gambar, audio).
+Langkah:
+1. Reproduksi: halaman mana, Safari biasa atau PWA, di atas halaman (tarik) atau tengah?
+2. Cek memori pakai Web Inspector (Mac + iPhone) atau Playwright WebKit.
+3. Fix: render soal bertahap / virtualisasi, lazy-load gambar & audio.
+4. Pengaman: simpan jawaban + posisi soal ke localStorage/Supabase tiap jawab,
+   jadi kalaupun reload, langsung balik ke soal terakhir (nyambung sama poin 1).
