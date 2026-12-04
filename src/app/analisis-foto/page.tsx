@@ -16,7 +16,7 @@ import { LANGKAH_BANKSOAL, mulaiTurHalaman } from "@/lib/honix-tur";
 import {
   Camera, Upload, Sparkles, ChevronDown, RotateCcw, Clock,
   X, Check, Send, Loader2, BookmarkPlus, BookmarkCheck, Star,
-  BookOpen, Search, MessageCircle, NotebookPen, Plus, Flag, Pencil, Save, Copy, Trash2,
+  BookOpen, Search, MessageCircle, NotebookPen, Plus, Flag, Save, Copy, Trash2,
   Highlighter, Undo2, LogOut, HelpCircle,
 } from "lucide-react";
 import { useUserStats } from "@/lib/use-user-stats";
@@ -487,9 +487,6 @@ function ResultView({ onReset, result, setResult, chatMsgs, setChatMsgs, isSaved
   const discardExit = () => leaveWith(initialProgressRef.current, "discard");
   const [catFilter,    setCatFilter]    = useState<string>("全部");
   const [reviewOnly,   setReviewOnly]   = useState(false);
-  const [editIdx,      setEditIdx]      = useState<number | null>(null);
-  const [editDraft,    setEditDraft]    = useState<AIQuestion | null>(null);
-  const [editSaving,   setEditSaving]   = useState(false);
   const [savingFlagIdx, setSavingFlagIdx] = useState<number | null>(null);
   const [expandedPassages, setExpandedPassages] = useState<Set<number>>(new Set());
   const [furiganaMarked,   setFuriganaMarked]   = useState<Record<string, string>>({});
@@ -618,33 +615,6 @@ function ResultView({ onReset, result, setResult, chatMsgs, setChatMsgs, isSaved
     }
   };
 
-  const openEdit = (qi: number) => {
-    setEditIdx(qi);
-    setEditDraft({ ...result.questions[qi] });
-  };
-
-  const closeEdit = () => {
-    setEditIdx(null);
-    setEditDraft(null);
-  };
-
-  const saveEdit = async () => {
-    if (editIdx === null || !editDraft || editSaving) return;
-    setEditSaving(true);
-    try {
-      const next: AIResult = {
-        ...result,
-        questions: result.questions.map((q, i) => (i === editIdx ? editDraft : q)),
-      };
-      setResult(next);
-      persistResultJsonb(next).catch(() => { /* swallow */ });
-      closeEdit();
-    } finally {
-      setEditSaving(false);
-    }
-  };
-
-
   /* Copy text to clipboard, with toast confirmation */
   const copyToClipboard = async (text: string, label = "Tersalin!") => {
     try {
@@ -677,19 +647,6 @@ function ResultView({ onReset, result, setResult, chatMsgs, setChatMsgs, isSaved
         }),
       );
     }
-  };
-
-  /* Delete a question from the session (with confirm) */
-  const deleteQuestion = async (qi: number) => {
-    if (!confirm(`Hapus soal #${qi + 1}? Aksi ini permanen.`)) return;
-    const next: AIResult = {
-      ...result,
-      questions: result.questions.filter((_, i) => i !== qi),
-    };
-    setResult(next);
-    persistResultJsonb(next).catch(() => { /* swallow */ });
-    setToast({ text: "Soal dihapus", ok: true });
-    setTimeout(() => setToast(null), 1500);
   };
 
   /* `kata` dikirim langsung dari pop-up blok teks — state addKanji baru
@@ -1528,22 +1485,6 @@ function ResultView({ onReset, result, setResult, chatMsgs, setChatMsgs, isSaved
                         >
                           <Flag size={12} strokeWidth={1.8} /> REVIEW
                         </button>
-                        <button
-                          type="button"
-                          onClick={() => openEdit(qi)}
-                          title="Edit soal manual"
-                          className="qc-act edit"
-                        >
-                          <Pencil size={12} strokeWidth={1.8} /> EDIT
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => deleteQuestion(qi)}
-                          title="Hapus soal"
-                          className="qc-act delete"
-                        >
-                          <Trash2 size={12} strokeWidth={1.8} />
-                        </button>
                       </div>
                     </div>
 
@@ -2204,188 +2145,6 @@ function ResultView({ onReset, result, setResult, chatMsgs, setChatMsgs, isSaved
         )}
       </aside>
 
-
-      {/* ─── Edit Modal per Soal (v2) ─── */}
-      {editIdx !== null && editDraft && (
-        <>
-          <div className="af-modal-overlay" onClick={() => !editSaving && closeEdit()} />
-          <div className="af-modal" role="dialog">
-            <header className="af-modal-head">
-              <div className="af-modal-head-left">
-                <div className="af-modal-head-icon">
-                  <Pencil size={16} strokeWidth={1.8} />
-                </div>
-                <div>
-                  <h2 className="af-modal-title">
-                    {`Edit Soal #${editIdx + 1}`}
-                  </h2>
-                  <p className="af-modal-sub">
-                    Perbaiki field manual kalau AI kurang akurat
-                  </p>
-                </div>
-              </div>
-              <button
-                type="button"
-                className="modal-close"
-                onClick={closeEdit}
-                disabled={editSaving}
-                aria-label="Tutup"
-              >
-                <X size={14} />
-              </button>
-            </header>
-
-            <div className="af-modal-body">
-              <button
-                type="button"
-                className={`af-modal-flag-row${editDraft.needs_review ? " on" : ""}`}
-                onClick={() => setEditDraft(d => d ? { ...d, needs_review: !d.needs_review } : d)}
-              >
-                <span className={`af-mfr-check${editDraft.needs_review ? " on" : ""}`}>
-                  {editDraft.needs_review && <Check size={10} strokeWidth={3} style={{ color: "var(--bg)" }} />}
-                </span>
-                <Flag size={13} strokeWidth={1.8} />
-                TANDAI PERLU REVIEW
-              </button>
-
-              <div className="af-modal-field">
-                <div className="af-mf-head">
-                  <label>SOAL (teks pertanyaan)</label>
-                  {(() => {
-                    const canSplit = !!splitInlineOptions(editDraft.question);
-                    return (
-                      <button
-                        type="button"
-                        className={`af-mf-action${canSplit ? " on" : ""}`}
-                        disabled={!canSplit}
-                        onClick={() => {
-                          const split = splitInlineOptions(editDraft.question);
-                          if (!split) return;
-                          setEditDraft(d => d ? { ...d, question: split.question, options: split.options } : d);
-                          setToast({ text: "Opsi dipisahkan dari soal", ok: true });
-                          setTimeout(() => setToast(null), 1800);
-                        }}
-                        title={canSplit
-                          ? "Deteksi pola 1…2…3…4… di teks soal lalu pindahkan ke field opsi"
-                          : "Tidak ada pola opsi yang terdeteksi di teks soal"}
-                      >
-                        PISAHKAN OPSI
-                      </button>
-                    );
-                  })()}
-                </div>
-                <textarea
-                  className="af-modal-textarea font-jp-sans"
-                  rows={3}
-                  value={editDraft.question}
-                  onChange={e => setEditDraft(d => d ? { ...d, question: e.target.value } : d)}
-                />
-              </div>
-
-              <div className="af-modal-field">
-                <label>PILIHAN JAWABAN</label>
-                <p className="af-mf-hint">
-                  Klik nomor di kiri buat tandai jawaban benar (sekarang:{" "}
-                  <strong style={{ color: "var(--accent-emerald)" }}>{editDraft.correct}</strong>)
-                </p>
-                <div className="af-modal-opt-list">
-                  {editDraft.options.map((opt, oi) => (
-                    <div key={oi} className="af-modal-opt-row">
-                      <button
-                        type="button"
-                        className={`af-modal-opt-num${editDraft.correct === String(oi + 1) ? " correct" : ""}`}
-                        onClick={() => setEditDraft(d => d ? { ...d, correct: String(oi + 1) } : d)}
-                        title="Tandai jawaban benar"
-                      >
-                        {editDraft.correct === String(oi + 1)
-                          ? <Check size={11} strokeWidth={3} />
-                          : oi + 1}
-                      </button>
-                      <input
-                        className="af-modal-input font-jp-sans"
-                        value={opt}
-                        onChange={e => setEditDraft(d => {
-                          if (!d) return d;
-                          const next = [...d.options];
-                          next[oi] = e.target.value;
-                          return { ...d, options: next };
-                        })}
-                      />
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              <div className="af-modal-field">
-                <label>PENJELASAN</label>
-                <textarea
-                  className="af-modal-textarea"
-                  rows={4}
-                  value={editDraft.explanation}
-                  onChange={e => setEditDraft(d => d ? { ...d, explanation: e.target.value } : d)}
-                />
-              </div>
-
-              <div className="af-modal-field">
-                <label>KENAPA PILIHAN LAIN SALAH</label>
-                <textarea
-                  className="af-modal-textarea"
-                  rows={3}
-                  value={editDraft.why_wrong ?? ""}
-                  onChange={e => setEditDraft(d => d ? { ...d, why_wrong: e.target.value } : d)}
-                />
-              </div>
-
-              <div className="af-modal-field">
-                <label>TIPS UJIAN</label>
-                <textarea
-                  className="af-modal-textarea"
-                  rows={2}
-                  value={editDraft.tip ?? ""}
-                  onChange={e => setEditDraft(d => d ? { ...d, tip: e.target.value } : d)}
-                />
-              </div>
-
-              <div className="af-modal-field">
-                <label>KATEGORI</label>
-                <div className="af-modal-cat-row">
-                  {(["文法", "語彙", "文字", "読解"] as const).map(c => (
-                    <button
-                      key={c}
-                      type="button"
-                      className={`af-modal-cat-chip font-jp-sans${editDraft.category === c ? " on" : ""}`}
-                      onClick={() => setEditDraft(d => d ? { ...d, category: c } : d)}
-                    >
-                      {c}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            </div>
-
-            <footer className="af-modal-footer">
-              <button
-                type="button"
-                className="btn btn-secondary"
-                onClick={closeEdit}
-                disabled={editSaving}
-              >
-                Batal
-              </button>
-              <button
-                type="button"
-                className="btn btn-primary"
-                onClick={saveEdit}
-                disabled={editSaving || !editDraft.question.trim() || !editDraft.explanation.trim()}
-              >
-                {editSaving
-                  ? <><Loader2 className="size-4 animate-spin" /> Menyimpan...</>
-                  : <><Save size={13} strokeWidth={2.4} /> SIMPAN</>}
-              </button>
-            </footer>
-          </div>
-        </>
-      )}
 
       {/* ── Modal konfirmasi keluar (ganti window.confirm bawaan) ── */}
       {exitTo && (
