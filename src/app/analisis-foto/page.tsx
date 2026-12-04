@@ -5,7 +5,7 @@ import { judulSet } from "@/lib/judul-set";
 
 import { assertProgressSaved, createSaveQueue } from "@/lib/save-progress";
 
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { setSavedWordFavorite } from "@/lib/supabase/savedWords";
@@ -14,7 +14,7 @@ import { HonixTurHalaman } from "@/components/honix/HonixTurHalaman";
 import { SeleksiAksi } from "@/components/latihan/SeleksiAksi";
 import { LANGKAH_BANKSOAL, mulaiTurHalaman } from "@/lib/honix-tur";
 import {
-  Camera, Upload, Sparkles, ChevronDown, RotateCcw, Clock,
+  Camera, Upload, Sparkles, ChevronDown, RotateCcw,
   X, Check, Send, Loader2, BookmarkPlus, BookmarkCheck, Star,
   BookOpen, Search, MessageCircle, NotebookPen, Plus, Flag, Save, Copy, Trash2,
   Highlighter, Undo2, LogOut, HelpCircle,
@@ -25,6 +25,10 @@ import { JatahHabisInline, JatahHabisDialog } from "@/components/pembayaran/Jata
 import { HonixFinishDialog } from "@/components/honix/HonixFinishDialog";
 import { Honix } from "@/components/honix/Honix";
 import { IkonHonix, KotakIkon } from "@/components/ikon/IkonHonix";
+import { TimerSesi, useModeTimer } from "@/components/sesi/TimerSesi";
+import { LaporanWaktu } from "@/components/sesi/LaporanWaktu";
+import { rencanaTempo, tempoSaatIni, catatDetikSoal, laporanWaktu } from "@/lib/tempo-soal";
+import { strategiUntuk } from "@/lib/strategi-ujian";
 import { tambahXp, XP } from "@/lib/xp";
 import { bacaKuotaHabis, sisaWaktuReset, type KuotaHabis } from "@/lib/kuota-habis";
 
@@ -66,6 +70,8 @@ interface UserProgress {
   revealed: number[];
   xp_claimed?: boolean;
   highlights?: Record<string, HiStroke[]>; // keyed by passage key, e.g. "p-3"
+  /** detik yang dipakai tiap soal (index → detik), dicatat pas pertama dijawab — buat Laporan waktu */
+  detik_soal?: Record<number, number>;
 }
 /* Ringkasan kompak buat halaman Statistik — disimpan di ai_result.stats
    tiap save, biar Statistik bisa fetch ringan (gak narik ai_result full).
@@ -359,7 +365,7 @@ function StabiloLayer({
   );
 }
 
-function ResultView({ onReset, result, setResult, chatMsgs, setChatMsgs, isSaved, sessionId, isReview, sessionCategory, streak }: {
+function ResultView({ onReset, result, setResult, chatMsgs, setChatMsgs, isSaved, sessionId, isReview, sessionCategory, level, streak }: {
   onReset: () => void;
   result: AIResult;
   setResult: React.Dispatch<React.SetStateAction<AIResult | null>>;
@@ -369,6 +375,8 @@ function ResultView({ onReset, result, setResult, chatMsgs, setChatMsgs, isSaved
   sessionId: string | null;
   isReview?: boolean;
   sessionCategory?: Category | null;
+  /** Level sesi (N1–N5) — buat jatah waktu ujian di timer. */
+  level?: string | null;
   /** Buat kotak "hari streak" di popup selesai. */
   streak: number;
 }) {
@@ -481,7 +489,7 @@ function ResultView({ onReset, result, setResult, chatMsgs, setChatMsgs, isSaved
     if (dest) router.push(dest);
   };
   const confirmExit = () => leaveWith(
-    { answers, revealed: Array.from(revealed), xp_claimed: scoreSaved, highlights },
+    { answers, revealed: Array.from(revealed), xp_claimed: scoreSaved, highlights, detik_soal: detikSoal },
     "save",
   );
   const discardExit = () => leaveWith(initialProgressRef.current, "discard");
@@ -521,7 +529,14 @@ function ResultView({ onReset, result, setResult, chatMsgs, setChatMsgs, isSaved
   const [chatLoading,  setChatLoading]  = useState(false);
   const [elapsed,      setElapsed]      = useState(0);
   useEffect(() => { elapsedRef.current = elapsed; }, [elapsed]);
-  const [timerOn,      setTimerOn]      = useState(true);
+  /* Mode timer: santai (mati) / latihan (+tempo) / ujian (hitung mundur). */
+  const [modeTimer,    setModeTimer]    = useModeTimer();
+  const timerOn = modeTimer !== "santai";
+  const [detikSoal,    setDetikSoal]    = useState<Record<number, number>>(() => result.user_progress?.detik_soal ?? {});
+  /* Patokan "jawaban sebelumnya" buat ngitung detik per soal (detik total set). */
+  const tandaSoalRef = useRef(detikAwalRef.current);
+  const [waktuHabis,   setWaktuHabis]   = useState(false);
+  const habisDitunjukRef = useRef(false);
   const [savedWords,   setSavedWords]   = useState<Set<string>>(new Set());
   const [savingWord,   setSavingWord]   = useState<string | null>(null);
   const [toast,        setToast]        = useState<{ text: string; ok: boolean } | null>(null);
@@ -580,7 +595,7 @@ function ResultView({ onReset, result, setResult, chatMsgs, setChatMsgs, isSaved
   const persistResultJsonb = async (next: AIResult) => {
     if (!sessionId) return;
     cancelPendingAutosave();
-    const progress: UserProgress = { answers, revealed: Array.from(revealed), xp_claimed: scoreSaved, highlights };
+    const progress: UserProgress = { answers, revealed: Array.from(revealed), xp_claimed: scoreSaved, highlights, detik_soal: detikSoal };
     const snapshot: AIResult = {
       ...next, user_progress: progress,
       stats: { ...computeStats(next.questions, answers, revealed), last_practiced_at: lastPracticeRef.current ?? resultRef.current.stats?.last_practiced_at, detik: detikTotal() },
@@ -862,6 +877,7 @@ function ResultView({ onReset, result, setResult, chatMsgs, setChatMsgs, isSaved
           revealed: Array.from(revealed),
           xp_claimed: scoreSaved,
           highlights,
+          detik_soal: detikSoal,
         };
         const nextResult: AIResult = {
           ...resultRef.current,
@@ -879,7 +895,7 @@ function ResultView({ onReset, result, setResult, chatMsgs, setChatMsgs, isSaved
     autosaveTimer.current = handle;
     return () => clearTimeout(handle);
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [answers, revealed, highlights, sessionId, isReview]);
+  }, [answers, revealed, highlights, detikSoal, sessionId, isReview]);
 
   /* XP gain — sekali aja per sesi, pas semua soal ke-reveal. xp_claimed
      dipersist di ai_result.user_progress biar refresh gak double-award. */
@@ -931,6 +947,28 @@ function ResultView({ onReset, result, setResult, chatMsgs, setChatMsgs, isSaved
   const isComplete  = total > 0 && revealed.size === total;
   const correctTotal = result.questions.filter((q, qi) => answers[qi] && answers[qi] === q.correct).length;
 
+  /* ── Tempo & mode Ujian (lib/tempo-soal) ── */
+  const detikSekarang = detikAwalRef.current + elapsed;
+  const rencana = useMemo(
+    () => (level ? rencanaTempo(strategiUntuk(level).waktu, result.questions.map(q => q.category)) : null),
+    [level, result.questions],
+  );
+  const tempo = rencana && modeTimer === "latihan"
+    ? tempoSaatIni(rencana, Object.keys(answers).map(Number), detikSekarang) : null;
+  const laporan = useMemo(
+    () => (isComplete && rencana ? laporanWaktu(rencana, result.questions.map(q => q.category), detikSoal) : null),
+    [isComplete, rencana, result.questions, detikSoal],
+  );
+  /* Mode Ujian: waktu habis → kasih tahu sekali per kunjungan. */
+  useEffect(() => {
+    if (modeTimer !== "ujian" || !rencana || isReview || isComplete || habisDitunjukRef.current) return;
+    if (detikSekarang >= rencana.totalDetik) { habisDitunjukRef.current = true; setWaktuHabis(true); }
+  }, [modeTimer, rencana, isReview, isComplete, detikSekarang]);
+  const lompatKeSoal = (qi: number) => {
+    setCatFilter("全部"); setReviewOnly(false);
+    requestAnimationFrame(() => document.getElementById(`soal-${qi + 1}`)?.scrollIntoView({ behavior: "smooth", block: "start" }));
+  };
+
   /* Ulang dari awal — clear jawaban & pembahasan, soal yang sama dikerjain
      ulang. XP gak dibalikin & gak dobel (xp_claimed tetap true). Coretan
      stabilo dibiarin (catatan, bukan jawaban). */
@@ -941,6 +979,11 @@ function ResultView({ onReset, result, setResult, chatMsgs, setChatMsgs, isSaved
     try {
       setAnswers({});
       setRevealed(new Set());
+      setDetikSoal({});
+      /* Ulang = waktu ikut mulai dari nol (biar tempo & mode Ujian adil). */
+      detikAwalRef.current = 0; tandaSoalRef.current = 0; elapsedRef.current = 0;
+      setElapsed(0);
+      habisDitunjukRef.current = false;
       prevRevealed.current = 0;
       setShowCompletion(false);
       if (sessionId && !isReview) {
@@ -949,6 +992,7 @@ function ResultView({ onReset, result, setResult, chatMsgs, setChatMsgs, isSaved
           revealed: [],
           xp_claimed: true, // udah pernah dapet XP, jangan award lagi
           highlights,
+          detik_soal: {},
         };
         const nextResult: AIResult = {
           ...result,
@@ -1003,12 +1047,6 @@ function ResultView({ onReset, result, setResult, chatMsgs, setChatMsgs, isSaved
     } catch (err) {
       showToast(`Gagal: ${err instanceof Error ? err.message : (err as {message?:string})?.message ?? JSON.stringify(err)}`, false);
     } finally { setSavingNote(null); }
-  };
-
-  const formatTime = (s: number) => {
-    const m = Math.floor(s / 60);
-    const sec = s % 60;
-    return `${m}:${sec.toString().padStart(2, "0")}`;
   };
 
   /* Highlight blanks like （　）（　　）in question text */
@@ -1104,6 +1142,11 @@ function ResultView({ onReset, result, setResult, chatMsgs, setChatMsgs, isSaved
 
   const pick = (qi: number, id: string) => {
     if (revealed.has(qi)) return;
+    if (!(qi in answers)) {
+      const sekarang = detikTotal();
+      setDetikSoal(d => catatDetikSoal(d, qi, sekarang, tandaSoalRef.current));
+      tandaSoalRef.current = sekarang;
+    }
     lastPracticeRef.current = new Date().toISOString();
     setAnswers(a => ({ ...a, [qi]: id }));
     catatAktivitas("soal");
@@ -1281,18 +1324,9 @@ function ResultView({ onReset, result, setResult, chatMsgs, setChatMsgs, isSaved
           </div>
 
           <div className="af-actions" data-tur="bs-sesi">
-            <div className="af-timer">
-              <Clock size={13} strokeWidth={2} />
-              <span className="af-timer-val">{timerOn ? formatTime(elapsed) : "—:——"}</span>
-              <button
-                type="button"
-                onClick={() => setTimerOn(v => !v)}
-                className={`af-timer-status${timerOn ? "" : " off"}`}
-                style={{ cursor: "pointer", border: "none" }}
-              >
-                {timerOn ? "ON" : "OFF"}
-              </button>
-            </div>
+            {!isReview && (
+              <TimerSesi mode={modeTimer} onMode={setModeTimer} detik={detikSekarang} rencana={rencana} tempo={tempo} />
+            )}
             <button
               type="button"
               className="btn btn-sm af-exit-btn"
@@ -1427,7 +1461,7 @@ function ResultView({ onReset, result, setResult, chatMsgs, setChatMsgs, isSaved
                   })()}
 
                   {/* ── Question card v2 ── */}
-                  <article className="glass-card qc-v2" onPointerDownCapture={() => { chatQuestionRef.current = qi; }} onFocusCapture={() => { chatQuestionRef.current = qi; }}>
+                  <article id={`soal-${qi + 1}`} className="glass-card qc-v2" onPointerDownCapture={() => { chatQuestionRef.current = qi; }} onFocusCapture={() => { chatQuestionRef.current = qi; }}>
                     <div className="qc-v2-head">
                       <span className="qc-v2-num">{qi + 1}</span>
                       {q.category && (
@@ -1710,6 +1744,12 @@ function ResultView({ onReset, result, setResult, chatMsgs, setChatMsgs, isSaved
         })()}
 
         </div>
+
+        {laporan && (
+          <div className="px-4 md:px-8">
+            <LaporanWaktu laporan={laporan} onLompat={lompatKeSoal} />
+          </div>
+        )}
 
         {/* ── Kosakata dari Foto v2 ── */}
         {result.vocabulary && result.vocabulary.length > 0 && (
@@ -2193,6 +2233,29 @@ function ResultView({ onReset, result, setResult, chatMsgs, setChatMsgs, isSaved
       )}
 
       {/* ── Konfirmasi sebelum jawaban dihapus ── */}
+      {/* ── Mode Ujian: waktu habis ── */}
+      {waktuHabis && (
+        <>
+          <div className="af-modal-overlay" onClick={() => setWaktuHabis(false)} />
+          <div className="af-modal af-complete tms-habis" role="dialog" aria-modal="true" aria-labelledby="tms-habis-j">
+            <div className="af-complete-emoji"><KotakIkon nama="waktu" size={56} /></div>
+            <h2 className="af-complete-title" id="tms-habis-j">Waktu ujian habis</h2>
+            <p className="af-complete-sub">
+              Kamu sempat jawab <b>{Object.keys(answers).length} dari {total} soal</b> dalam waktu ujian.
+              Di ujian asli, sisanya dihitung kosong. Mau lanjut ngerjain sisanya tanpa batas waktu?
+            </p>
+            <div className="af-complete-actions">
+              <button type="button" className="btn btn-secondary" onClick={() => setWaktuHabis(false)}>
+                Tutup
+              </button>
+              <button type="button" className="btn btn-primary" onClick={() => { setModeTimer("latihan"); setWaktuHabis(false); }}>
+                Lanjut tanpa batas waktu
+              </button>
+            </div>
+          </div>
+        </>
+      )}
+
       {konfirmReset && (
         <>
           <div className="af-modal-overlay" onClick={() => setKonfirmReset(false)} />
@@ -2348,6 +2411,7 @@ function AnalisisFotoIsi() {
   const [files,               setFiles]               = useState<FileData[]>([]);
   const [result,              setResult]              = useState<AIResult | null>(null);
   const [resultCategory,      setResultCategory]      = useState<Category | null>(null);
+  const [resultLevel,         setResultLevel]         = useState<string | null>(null);
   const [chatMsgs,            setChatMsgs]            = useState<ChatMsg[]>([]);
   const [savedSessionId,      setSavedSessionId]      = useState<string | null>(null);
   const [loadingSession,      setLoadingSession]      = useState(false);
@@ -2527,6 +2591,7 @@ function AnalisisFotoIsi() {
         };
         setResult(cleaned);
         setResultCategory(((data.category === "AI" ? "ai" : data.category) ?? null) as Category | null);
+        setResultLevel((data.level as string | null) ?? null);
         setSavedSessionId(id);
         setChatMsgs([]);
         // Review cuma kalau sesi UDAH selesai (ada skor). Sesi baru/partial =
@@ -2628,6 +2693,7 @@ function AnalisisFotoIsi() {
             sessionId={savedSessionId}
             isReview={isReviewMode}
             sessionCategory={resultCategory}
+            level={resultLevel}
             streak={stats.streak}
           />
         )}
