@@ -22,6 +22,8 @@ import { MessageCircle, NotebookPen } from "lucide-react";
 import { PanelBelajar, type PerintahPanel, type TabPanel } from "@/components/latihan/PanelBelajar";
 import { SeleksiAksi } from "@/components/latihan/SeleksiAksi";
 import { IkonHonix } from "@/components/ikon/IkonHonix";
+import { KUNCI_JEJAK, bacaJejak, catatJejak, contohSah, pilihContoh, urutkanPola, type JejakPola } from "@/lib/pilih-pola";
+import { tanggalLokal } from "@/lib/aktivitas";
 
 
 interface Ex { jp: string; highlight: string; id: string; }
@@ -65,16 +67,22 @@ interface KilatQ {
   mini: { gm: string; d: string; self: boolean }[] | null;
 }
 
-function buildQuestions(pats: Pattern[], all: Pattern[], byId: Map<string, Pattern>, groups: Grp[], progres: Map<string, Prog>, count: number): KilatQ[] {
+/** `rotasi` null = urutan apa adanya (drill satu pola + pola mirip). */
+function buildQuestions(pats: Pattern[], all: Pattern[], byId: Map<string, Pattern>, groups: Grp[], progres: Map<string, Prog>, count: number,
+  rotasi: { jejak: JejakPola; hariIni: string; maksSalah?: number } | null): { qs: KilatQ[]; dipakai: { nama: string; c: number }[] } {
   const gmap = new Map(groups.map(g => [g.key, g]));
-  const drillable = pats.filter(p => p.examples[0]?.jp && p.examples[0]?.highlight && p.examples[0].jp.includes(p.examples[0].highlight));
-  // prioritas: wrong > seen > new (Latihan Kilat = remedial dulu)
-  const rank = (p: Pattern) => { const s = statOf(p.pattern, progres); return s === "wrong" ? 0 : s === "seen" ? 1 : s === "new" ? 2 : 3; };
-  const ordered = shuffle(drillable).sort((a, b) => rank(a) - rank(b));
+  const drillable = pats.filter(p => p.examples.some(contohSah));
+  /* Prioritas: belum keluar 2 hari terakhir → salah (dibatasi) > pernah > baru > hafal (lib/pilih-pola). */
+  const ordered = rotasi
+    ? urutkanPola(drillable, { nama: p => p.pattern, status: p => statOf(p.pattern, progres), jejak: rotasi.jejak, hariIni: rotasi.hariIni, jumlah: drillable.length, maksSalah: rotasi.maksSalah, acak: shuffle })
+    : drillable;
   const out: KilatQ[] = [];
+  const dipakai: { nama: string; c: number }[] = [];
   for (const p of ordered) {
     if (out.length >= count) break;
-    const ex = p.examples[0];
+    const ci = pilihContoh(p.examples, rotasi?.jejak[p.pattern]?.c, Math.random);
+    if (ci < 0) continue;
+    const ex = p.examples[ci];
     const idx = ex.jp.indexOf(ex.highlight);
     const pre = ex.jp.slice(0, idx), post = ex.jp.slice(idx + ex.highlight.length);
     // distraktor: confusableWith → grup sama → acak
@@ -97,6 +105,7 @@ function buildQuestions(pats: Pattern[], all: Pattern[], byId: Map<string, Patte
     const mini = p.confusableWith.length
       ? [{ gm: p.pattern, d: p.discriminator, self: true }, ...distract.filter(d => p.confusableWith.some(c => byId.get(c)?.pattern === d.pattern)).slice(0, 2).map(d => ({ gm: d.pattern, d: d.discriminator, self: false }))]
       : null;
+    dipakai.push({ nama: p.pattern, c: ci });
     out.push({
       patternStr: p.pattern, groupName: g?.name ?? "", groupJp: g?.jp ?? "", status,
       why, ask: "Pilih pola yang tepat untuk mengisi bagian kosong.", pre, post, tr: ex.id,
@@ -104,7 +113,7 @@ function buildQuestions(pats: Pattern[], all: Pattern[], byId: Map<string, Patte
       mini,
     });
   }
-  return out;
+  return { qs: out, dipakai };
 }
 
 function KilatPlayer({ level }: { level: string }) {
@@ -198,7 +207,15 @@ function KilatPlayer({ level }: { level: string }) {
         const saring = pats.filter(p => statOf(p.pattern, progres) === "wrong");
         if (saring.length) pats = saring;
       }
-      setQs(buildQuestions(pats, d.patterns, byId, d.groups, progres, count));
+      /* Rotasi biar soal gak sama tiap hari. Mode Ulang: semua yang salah boleh;
+         selain itu yang salah maks setengah (sisanya materi lain). */
+      const hariIni = tanggalLokal();
+      let jejak: JejakPola = {};
+      try { jejak = bacaJejak(localStorage.getItem(KUNCI_JEJAK)); } catch { /* storage diblok */ }
+      const { qs: soal, dipakai } = buildQuestions(pats, d.patterns, byId, d.groups, progres, count,
+        item ? null : { jejak, hariIni, maksSalah: mode === "ulang" || mode === "tempo" ? undefined : Math.ceil(count / 2) });
+      try { localStorage.setItem(KUNCI_JEJAK, JSON.stringify(catatJejak(jejak, dipakai, hariIni))); } catch { /* abaikan */ }
+      setQs(soal);
     }
     init();
     return () => { batal = true; };
