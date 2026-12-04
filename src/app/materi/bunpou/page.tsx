@@ -26,6 +26,7 @@ import { HonixTurHalaman } from "@/components/honix/HonixTurHalaman";
 import { LANGKAH_BUNPOU } from "@/lib/tur-materi";
 import "@/styles/sering-keluar.css";
 import { IkonHonix } from "@/components/ikon/IkonHonix";
+import { contohSah, pilihContoh } from "@/lib/pilih-pola";
 
 /** Kelompok bayangan buat filter "Sering keluar". */
 const SERING = "__sering";
@@ -59,11 +60,12 @@ type Sort = "fungsi" | "az";
 interface DrillQ { patternId: string; patternStr: string; sentence: string; options: string[]; correct: string; discriminator: string; quickTip: string; byPat: Map<string, string>; }
 function shuffle<T>(arr: T[]): T[] { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 function genQuestions(pats: Pattern[], all: Pattern[], byId: Map<string, Pattern>, count: number): DrillQ[] {
-  const drillable = pats.filter(p => p.examples[0]?.jp && p.examples[0]?.highlight && p.examples[0].jp.includes(p.examples[0].highlight));
+  const drillable = pats.filter(p => p.examples.some(contohSah));
   const out: DrillQ[] = [];
   for (const p of shuffle(drillable)) {
     if (out.length >= count) break;
-    const ex = p.examples[0];
+    /* Kalimat contoh dirotasi (lib/pilih-pola) biar drill gak selalu kalimat yang sama. */
+    const ex = p.examples[pilihContoh(p.examples, undefined, Math.random)];
     const sentence = ex.jp.replace(ex.highlight, "＿＿");
     // distraktor: confusableWith → fallback grup sama → fallback acak
     const pool: string[] = [];
