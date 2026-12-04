@@ -2,75 +2,124 @@
 .tms {
   position: fixed; bottom: 24px; right: 24px; z-index: 60;
   --tms-c: var(--accent-emerald);
-  --tms-bg: rgba(107, 142, 63, 0.18);
-  --tms-bd: rgba(107, 142, 63, 0.32);
+  --tms-bg: rgba(107, 142, 63, 0.16);
 }
-.tms[data-nada="mati"] { --tms-c: var(--text-tertiary); --tms-bg: rgba(74, 90, 122, 0.18); --tms-bd: rgba(74, 90, 122, 0.32); }
+.tms[data-nada="mati"] { --tms-c: var(--text-tertiary); --tms-bg: rgba(140, 150, 170, 0.14); }
 .tms[data-nada="lambat"],
-.tms[data-nada="awas"] { --tms-c: var(--accent-amber); --tms-bg: rgba(242, 163, 58, 0.16); --tms-bd: rgba(242, 163, 58, 0.34); }
-.tms[data-nada="genting"] { --tms-c: var(--accent-rose); --tms-bg: rgba(229, 88, 58, 0.18); --tms-bd: rgba(229, 88, 58, 0.4); }
-.tms[data-nada="ujian"] { --tms-c: #9fc0ff; --tms-bg: rgba(110, 150, 230, 0.16); --tms-bd: rgba(110, 150, 230, 0.34); }
+.tms[data-nada="awas"] { --tms-c: var(--accent-amber); --tms-bg: rgba(242, 163, 58, 0.16); }
+.tms[data-nada="genting"] { --tms-c: var(--accent-rose); --tms-bg: rgba(229, 88, 58, 0.18); }
+.tms[data-nada="ujian"] { --tms-c: #a9c4ff; --tms-bg: rgba(110, 150, 230, 0.16); }
 
+/* ── Pil ── */
 .tms-pil {
-  display: inline-flex; align-items: center; gap: 6px;
-  padding: 5px 9px; border-radius: 10px; cursor: pointer;
-  background: rgba(26, 22, 32, 0.55);
-  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 7px 8px 7px 11px; border-radius: 999px; cursor: pointer;
+  background: rgba(22, 24, 32, 0.82);
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
   border: 1px solid var(--edge-soft);
-  font: inherit; font-size: 11px; font-variant-numeric: tabular-nums;
-  color: var(--text-secondary);
-  opacity: .6; transition: opacity .2s, border-color .2s;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  font: inherit; color: var(--tms-c);
+  opacity: .88; transition: opacity .2s, transform .2s;
 }
 .tms-pil:hover, .tms-pil[aria-expanded="true"], .tms-pil:focus-visible { opacity: 1; }
-/* Mode Ujian & tempo melenceng: gak boleh redup — ini info penting. */
-.tms:is([data-nada="ujian"], [data-nada="awas"], [data-nada="genting"], [data-nada="lambat"]) .tms-pil { opacity: .9; border-color: var(--tms-bd); }
+.tms-pil:active { transform: scale(.97); }
 .tms[data-nada="genting"] .tms-pil { opacity: 1; animation: tms-denyut 1.6s ease-in-out infinite; }
-.tms-val { font-size: 12px; font-weight: 600; color: var(--text-primary); }
-.tms-chip {
-  font-size: 8.5px; font-weight: 700; letter-spacing: .1em;
-  padding: 1px 5px; border-radius: 4px;
-  color: var(--tms-c); background: var(--tms-bg); border: 1px solid var(--tms-bd);
+.tms-val { font-size: 14px; font-weight: 700; color: var(--text-primary); font-variant-numeric: tabular-nums; letter-spacing: .01em; }
+.tms-kata {
+  font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 999px;
+  color: var(--tms-c); background: var(--tms-bg);
 }
-.tms .ikh { color: var(--tms-c); }
-@keyframes tms-denyut { 50% { box-shadow: 0 0 0 4px rgba(229, 88, 58, 0.18); } }
+@keyframes tms-denyut { 50% { box-shadow: 0 0 0 5px rgba(229, 88, 58, 0.2), 0 8px 24px rgba(0, 0, 0, 0.35); } }
 @media (prefers-reduced-motion: reduce) { .tms[data-nada="genting"] .tms-pil { animation: none; } }
 
-.tms-menu {
-  position: absolute; right: 0; bottom: calc(100% + 8px);
-  width: 270px; max-width: calc(100vw - 24px);
-  padding: 8px; border-radius: 14px;
-  background: rgba(24, 28, 36, 0.97);
+/* ── Kartu ── */
+.tms-kartu {
+  position: absolute; right: 0; bottom: calc(100% + 10px);
+  width: 290px; max-width: calc(100vw - 24px);
+  padding: 16px; border-radius: 18px;
+  background: rgba(22, 24, 32, 0.97);
   backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px);
   border: 1px solid var(--edge-default);
-  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
-  display: flex; flex-direction: column; gap: 2px;
+  box-shadow: 0 20px 44px rgba(0, 0, 0, 0.5);
+  animation: tms-naik .18s ease-out both;
 }
-.tms-menu-h { font-size: 10px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--text-tertiary); padding: 4px 8px 6px; }
-.tms-opsi {
-  display: flex; gap: 10px; align-items: flex-start; text-align: left;
-  padding: 9px 8px; border-radius: 10px; border: 1px solid transparent;
-  background: transparent; color: var(--text-secondary); cursor: pointer; font: inherit;
+@keyframes tms-naik { from { opacity: 0; transform: translateY(6px); } }
+.tms-atas { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.tms-besar { font-size: 34px; line-height: 1; font-weight: 700; color: var(--text-primary); font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
+.tms-kal { font-size: 12.5px; line-height: 1.4; color: var(--tms-c); margin-top: 6px; }
+.tms[data-nada="mati"] .tms-kal { color: var(--text-tertiary); }
+.tms-jeda {
+  flex-shrink: 0; display: inline-flex; align-items: center; gap: 6px;
+  padding: 8px 13px; border-radius: 12px; cursor: pointer;
+  font: inherit; font-size: 13px; font-weight: 600;
+  color: var(--text-primary); background: rgba(255, 255, 255, 0.07); border: 1px solid var(--edge-default);
 }
-.tms-opsi:hover:not(:disabled) { background: rgba(255, 255, 255, 0.04); }
-.tms-opsi.on { background: rgba(255, 255, 255, 0.05); border-color: var(--edge-soft); }
-.tms-opsi:disabled { opacity: .45; cursor: not-allowed; }
-.tms-opsi b { display: block; font-size: 13px; font-weight: 600; color: var(--text-primary); }
-.tms-opsi small { display: block; font-size: 11.5px; line-height: 1.4; color: var(--text-tertiary); margin-top: 2px; }
-.tms-radio {
-  flex-shrink: 0; width: 14px; height: 14px; margin-top: 2px; border-radius: 50%;
-  border: 1.5px solid var(--text-tertiary);
+.tms-jeda:hover { background: rgba(255, 255, 255, 0.11); }
+.tms-jeda.on { background: var(--accent-emerald); border-color: transparent; color: #10140c; }
+.tms-sisa { height: 5px; border-radius: 99px; background: rgba(255, 255, 255, 0.07); margin-top: 14px; overflow: hidden; }
+.tms-sisa i { display: block; height: 100%; border-radius: inherit; background: var(--tms-c); transition: width 1s linear; }
+.tms-seg {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; margin-top: 16px;
+  padding: 3px; border-radius: 12px; background: rgba(255, 255, 255, 0.05); border: 1px solid var(--edge-soft);
 }
-.tms-opsi.on .tms-radio { border-color: var(--accent-emerald); box-shadow: inset 0 0 0 3px rgba(24, 28, 36, 1); background: var(--accent-emerald); }
-.tms-menu-f { font-size: 11.5px; color: var(--text-tertiary); padding: 8px 8px 4px; border-top: 1px solid var(--edge-soft); margin-top: 4px; }
-.tms-menu-f b { color: var(--text-primary); }
+.tms-seg button {
+  padding: 7px 0; border-radius: 9px; border: 0; cursor: pointer;
+  font: inherit; font-size: 12.5px; font-weight: 600; color: var(--text-tertiary); background: transparent;
+}
+.tms-seg button:hover:not(:disabled):not(.on) { color: var(--text-secondary); }
+.tms-seg button.on { background: rgba(255, 255, 255, 0.1); color: var(--text-primary); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3); }
+.tms-seg button:disabled { opacity: .4; cursor: not-allowed; }
+.tms-ket { font-size: 11.5px; line-height: 1.45; color: var(--text-tertiary); margin: 9px 2px 0; }
 
 @media (max-width: 768px) {
   /* Pojok kiri bawah, di atas BottomNav (sama kayak timer lama). */
   .tms { bottom: 84px; left: 12px; right: auto; }
-  .tms-pil { padding: 3px 7px; gap: 4px; font-size: 10px; }
-  .tms-pil > svg:not(.ikh) { display: none; }
-  .tms-val { font-size: 11px; }
-  .tms-menu { left: 0; right: auto; }
+  .tms-pil { padding: 5px 6px 5px 9px; gap: 6px; }
+  .tms-val { font-size: 13px; }
+  .tms-kartu { left: 0; right: auto; }
+}
+
+/* ── Layar jeda ── */
+.tmj {
+  position: fixed; inset: 0; z-index: 85; display: grid; place-items: center; padding: 24px 16px;
+  background: rgba(12, 12, 18, 0.72);
+  backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+  animation: tms-pudar .25s ease-out both;
+}
+.tmj-isi { display: flex; flex-direction: column; align-items: center; text-align: center; max-width: 340px; }
+.tmj-j { font-size: 22px; font-weight: 700; color: var(--text-primary); margin: 10px 0 2px; }
+.tmj-w { font-size: 40px; font-weight: 700; color: var(--text-primary); font-variant-numeric: tabular-nums; line-height: 1.1; }
+.tmj-p { font-size: 13.5px; line-height: 1.5; color: var(--text-secondary); margin: 10px 0 20px; }
+.tmj-b { min-width: 180px; justify-content: center; }
+@keyframes tms-pudar { from { opacity: 0; } }
+
+/* ── Hitungan 3-2-1 ── */
+.tmh {
+  position: fixed; inset: 0; z-index: 86; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  background: rgba(12, 12, 18, 0.8);
+  backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+  animation: tms-pudar .2s ease-out both;
+}
+.tmh-hx { position: relative; width: 190px; height: 190px; }
+.tmh-pose { position: absolute; inset: 0; opacity: 0; transform: scale(.85) translateY(8px); transition: opacity .22s ease, transform .32s cubic-bezier(.34, 1.56, .64, 1); }
+.tmh-pose.on { opacity: 1; transform: none; }
+.tmh-n {
+  margin-top: 8px; font-size: 88px; line-height: 1; font-weight: 800; color: var(--text-primary);
+  font-variant-numeric: tabular-nums; text-shadow: 0 6px 30px rgba(229, 88, 58, 0.45);
+  animation: tmh-pop .5s cubic-bezier(.34, 1.56, .64, 1) both;
+}
+.tmh-n.kata { font-size: 52px; color: var(--accent-amber); }
+@keyframes tmh-pop { from { opacity: 0; transform: scale(1.6); } 60% { opacity: 1; } to { transform: scale(1); } }
+.tmh-skip {
+  position: absolute; bottom: 28px; padding: 8px 14px; border-radius: 10px; cursor: pointer;
+  font: inherit; font-size: 12.5px; color: var(--text-tertiary); background: transparent; border: 1px solid var(--edge-soft);
+}
+.tmh-skip:hover { color: var(--text-secondary); }
+.tmh-rm .tmh-n, .tmh-rm .tmh-pose, .tmh-rm { animation: none !important; transition: none !important; }
+@media (max-width: 768px) {
+  .tmh-hx { width: 150px; height: 150px; }
+  .tmh-n { font-size: 72px; }
+  .tmh-n.kata { font-size: 44px; }
 }
 
 /* ── Waktu habis (mode Ujian) ── */
