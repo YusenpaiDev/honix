@@ -30,6 +30,7 @@ import { LayarJeda, HitungMulai } from "@/components/sesi/JedaSesi";
 import { LaporanWaktu } from "@/components/sesi/LaporanWaktu";
 import { rencanaTempo, tempoSaatIni, catatDetikSoal, laporanWaktu } from "@/lib/tempo-soal";
 import { strategiUntuk } from "@/lib/strategi-ujian";
+import { bacaWaktu, gabungWaktu, kunciWaktu } from "@/lib/waktu-lokal";
 import { tambahXp, XP } from "@/lib/xp";
 import { bacaKuotaHabis, sisaWaktuReset, type KuotaHabis } from "@/lib/kuota-habis";
 
@@ -396,8 +397,21 @@ function ResultView({ onReset, result, setResult, chatMsgs, setChatMsgs, isSaved
   // Snapshot progress pas masuk sesi — buat opsi "keluar tanpa simpan".
   const initialProgressRef = useRef<UserProgress | undefined>(result.user_progress);
   const initialPracticeAtRef = useRef(result.stats?.last_practiced_at);
-  /* Detik dari kunjungan sebelumnya + timer sesi ini (cuma jalan pas timer nyala). */
-  const detikAwalRef = useRef(result.stats?.detik ?? 0);
+  /* Detik dari kunjungan sebelumnya + timer sesi ini (cuma jalan pas timer nyala).
+     Awalnya = simpanan database, atau cadangan di perangkat kalau lebih jauh
+     (tab ketutup / refresh / HP mati sebelum sempat kesimpen ke database). */
+  const [waktuAwal] = useState(() => {
+    const db = { d: result.stats?.detik ?? 0, s: result.user_progress?.detik_soal ?? {} };
+    if (!sessionId || isReview) return db;
+    try { return gabungWaktu(db, bacaWaktu(localStorage.getItem(kunciWaktu(sessionId)))); } catch { return db; }
+  });
+  const detikAwalRef = useRef(waktuAwal.d);
+  /* Cadangan waktu di perangkat, ditulis tiap detik (lib/waktu-lokal). */
+  const berhentiCatatRef = useRef(false);
+  const tulisWaktuLokal = (d: number, soal: Record<number, number>) => {
+    if (!sessionId || isReview || berhentiCatatRef.current) return;
+    try { localStorage.setItem(kunciWaktu(sessionId), JSON.stringify({ d, s: soal })); } catch { /* storage penuh / diblok */ }
+  };
   const elapsedRef = useRef(0);
   const detikTotal = () => detikAwalRef.current + elapsedRef.current;
   const resultRef = useRef(result);
@@ -493,7 +507,12 @@ function ResultView({ onReset, result, setResult, chatMsgs, setChatMsgs, isSaved
     { answers, revealed: Array.from(revealed), xp_claimed: scoreSaved, highlights, detik_soal: detikSoal },
     "save",
   );
-  const discardExit = () => leaveWith(initialProgressRef.current, "discard");
+  const discardExit = () => {
+    /* Keluar tanpa simpan → waktu ikut balik ke saat set dibuka. */
+    tulisWaktuLokal(waktuAwal.d, waktuAwal.s);
+    berhentiCatatRef.current = true;
+    return leaveWith(initialProgressRef.current, "discard");
+  };
   const [catFilter,    setCatFilter]    = useState<string>("全部");
   const [reviewOnly,   setReviewOnly]   = useState(false);
   const [savingFlagIdx, setSavingFlagIdx] = useState<number | null>(null);
@@ -537,8 +556,13 @@ function ResultView({ onReset, result, setResult, chatMsgs, setChatMsgs, isSaved
   /* Hitungan 3-2-1: pas buka set yang mode-nya Ujian, ganti ke Ujian, & lanjut dari jeda. */
   const [hitung,       setHitung]       = useState(() =>
     modeTimer === "ujian" && !isReview && !!level && (result.user_progress?.revealed?.length ?? 0) < result.questions.length);
-  const jalan = timerOn && !jeda && !hitung;
-  const [detikSoal,    setDetikSoal]    = useState<Record<number, number>>(() => result.user_progress?.detik_soal ?? {});
+  /* Set udah kelar → jam berhenti (laporan waktu udah final). */
+  const setKelar = result.questions.length > 0 && revealed.size === result.questions.length;
+  const jalan = timerOn && !jeda && !hitung && !setKelar && !isReview;
+  /* Naik pas "Ulang dari awal" → jam mulai ulang dari nol. */
+  const [putaranWaktu, setPutaranWaktu] = useState(0);
+  const [detikSoal,    setDetikSoal]    = useState<Record<number, number>>(() => waktuAwal.s);
+  const detikSoalRef = useRef(detikSoal);
   /* Patokan "jawaban sebelumnya" buat ngitung detik per soal (detik total set). */
   const tandaSoalRef = useRef(detikAwalRef.current);
   const [waktuHabis,   setWaktuHabis]   = useState(false);
@@ -996,6 +1020,8 @@ function ResultView({ onReset, result, setResult, chatMsgs, setChatMsgs, isSaved
       /* Ulang = waktu ikut mulai dari nol (biar tempo & mode Ujian adil). */
       detikAwalRef.current = 0; tandaSoalRef.current = 0; elapsedRef.current = 0;
       setElapsed(0);
+      setPutaranWaktu(n => n + 1);
+      tulisWaktuLokal(0, {});
       habisDitunjukRef.current = false;
       prevRevealed.current = 0;
       setShowCompletion(false);
@@ -1031,12 +1057,59 @@ function ResultView({ onReset, result, setResult, chatMsgs, setChatMsgs, isSaved
     return () => { document.body.style.overflow = lama; document.removeEventListener("keydown", esc); };
   }, [panelHp]);
 
-  /* Timer — cuma jalan kalau bukan Santai, gak dijeda, & gak lagi hitungan 3-2-1. */
+  /* Timer — cuma jalan kalau bukan Santai, gak dijeda, & gak lagi hitungan 3-2-1.
+     Dihitung dari JAM (sekarang − jam mulai), bukan nambah 1 tiap detak:
+     browser memperlambat/berhentiin detak pas tab di belakang (iPhone berhenti
+     total), jadi cara lama bikin waktu kecatat lebih sedikit dari aslinya. */
   useEffect(() => {
     if (!jalan) return;
-    const t = setInterval(() => setElapsed(s => s + 1), 1000);
+    const mulai = Date.now(), dasar = elapsedRef.current;
+    const t = setInterval(() => {
+      const e = dasar + Math.floor((Date.now() - mulai) / 1000);
+      if (e === elapsedRef.current) return;
+      elapsedRef.current = e;
+      setElapsed(e);
+      tulisWaktuLokal(detikAwalRef.current + e, detikSoalRef.current);
+    }, 500);
     return () => clearInterval(t);
-  }, [jalan]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [jalan, putaranWaktu]);
+
+  useEffect(() => {
+    detikSoalRef.current = detikSoal;
+    tulisWaktuLokal(detikTotal(), detikSoal);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [detikSoal]);
+
+  /* Simpan ke database SEKARANG (bukan nunggu jawaban berikutnya) — dipanggil
+     pas pindah app/tab. Selalu pakai state terbaru lewat ref. */
+  const simpanSekarangRef = useRef<() => void>(() => {});
+  useEffect(() => {
+    simpanSekarangRef.current = () => {
+      if (!sessionId || isReview || berhentiCatatRef.current) return;
+      if (revealed.size === 0 && Object.keys(answers).length === 0) return;
+      cancelPendingAutosave();
+      const progress: UserProgress = { answers, revealed: Array.from(revealed), xp_claimed: scoreSaved, highlights, detik_soal: detikSoal };
+      const next: AIResult = {
+        ...resultRef.current, user_progress: progress,
+        stats: { ...computeStats(resultRef.current.questions, answers, revealed), last_practiced_at: lastPracticeRef.current ?? result.stats?.last_practiced_at, detik: detikTotal() },
+      };
+      writeSnapshot(next, scoreFromProgress(progress)).catch(() => setProgressSaveError(true));
+    };
+  });
+
+  /* Pindah app / tab: Latihan → otomatis jeda; Ujian → waktu tetap jalan
+     (kayak ruang ujian). Dua-duanya langsung disimpan ke database. */
+  useEffect(() => {
+    if (!sessionId || isReview) return;
+    const onVis = () => {
+      if (document.visibilityState !== "hidden") return;
+      if (modeTimer === "latihan" && !setKelar) setJeda(true);
+      simpanSekarangRef.current();
+    };
+    document.addEventListener("visibilitychange", onVis);
+    return () => document.removeEventListener("visibilitychange", onVis);
+  }, [sessionId, isReview, modeTimer, setKelar]);
 
   const saveNoteToCatatan = async (qi: number, q: AIResult["questions"][number]) => {
     if (savedNotes.has(qi) || savingNote === qi) return;
