@@ -96,7 +96,7 @@ export const LANGKAH_BANKSOAL: LangkahTur[] = [
   { target: "bs-kamus", pose: "baca", judul: "Kamus", isi: "Ketik kata, cara baca & artinya dicariin otomatis, terus simpan." },
   { target: "bs-catatan", pose: "baca", judul: "Catatan", isi: "+ Baru buat catatan cepat. Catatan dari soal ngumpul di sini; buka semuanya di halaman Catatan." },
   { target: "bs-coret", pose: "tunjuk", judul: "Coret", isi: "Corat-coret di soal & bacaan, kayak di kertas ujian." },
-  { target: "bs-sesi", pose: "terbang", judul: "Timer & Keluar", isi: "Timer bisa dimatiin. Progres tersimpan otomatis — keluar kapan aja." },
+  { target: "bs-sesi", pose: "terbang", judul: "Timer & Keluar", isi: "Klik timer buat ganti mode: Santai, Latihan (ada tanda tempo), atau Ujian (hitung mundur). Progres tersimpan otomatis — keluar kapan aja." },
   { target: null, pose: "lulus", judul: "Selamat latihan!", isi: "Tur ini bisa diputar lagi lewat tombol ? di atas." },
 ];
 
