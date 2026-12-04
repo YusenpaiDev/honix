@@ -87,7 +87,7 @@ export const LANGKAH_BANKSOAL: LangkahTur[] = [
   { target: null, pose: "senang", judul: "Ruang latihan Bank Soal", isi: "Aku tunjukin alat-alatnya, ±1 menit." },
   { target: "bs-filter", pose: "tunjuk", judul: "Saring per bagian", isi: "全部 buat semua soal. 文字, 語彙, 文法, 読解 buat fokus satu bagian." },
   { target: "bs-furigana", pose: "baca", judul: "SOAL & OPSI", isi: "Nyalain furigana di teks soal, atau di keempat pilihan jawaban sekaligus." },
-  { target: "bs-aksi", pose: "tunjuk", judul: "REVIEW & EDIT", isi: "Tandai soal buat diulang nanti. EDIT kalau ada teks soal yang salah." },
+  { target: "bs-aksi", pose: "tunjuk", judul: "REVIEW", isi: "Tandai soal yang mau kamu ulang nanti." },
   { target: "bs-teks", pose: "tunjuk", judul: "Blok teksnya", isi: "Blok kata atau kalimat → Tanya Sensei, Simpan ke Kamus, Catat, atau Salin." },
   { target: "bs-salin", pose: "tunjuk", judul: "Salin pilihan jawaban", isi: "Kotak kecil ini nyalin teks satu pilihan — tinggal tempel ke Sensei, Kamus, atau catatanmu." },
   { target: "bs-jawaban", pose: "baca", judul: "Jawaban & pembahasan", isi: "Pilih jawaban dulu, baru buka. Di pembahasan ada Simpan ke Kamus per kosakata dan Simpan ke Catatan." },
