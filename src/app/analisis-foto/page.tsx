@@ -25,7 +25,8 @@ import { JatahHabisInline, JatahHabisDialog } from "@/components/pembayaran/Jata
 import { HonixFinishDialog } from "@/components/honix/HonixFinishDialog";
 import { Honix } from "@/components/honix/Honix";
 import { IkonHonix, KotakIkon } from "@/components/ikon/IkonHonix";
-import { TimerSesi, useModeTimer } from "@/components/sesi/TimerSesi";
+import { TimerSesi, useModeTimer, type ModeTimer } from "@/components/sesi/TimerSesi";
+import { LayarJeda, HitungMulai } from "@/components/sesi/JedaSesi";
 import { LaporanWaktu } from "@/components/sesi/LaporanWaktu";
 import { rencanaTempo, tempoSaatIni, catatDetikSoal, laporanWaktu } from "@/lib/tempo-soal";
 import { strategiUntuk } from "@/lib/strategi-ujian";
@@ -532,6 +533,11 @@ function ResultView({ onReset, result, setResult, chatMsgs, setChatMsgs, isSaved
   /* Mode timer: santai (mati) / latihan (+tempo) / ujian (hitung mundur). */
   const [modeTimer,    setModeTimer]    = useModeTimer();
   const timerOn = modeTimer !== "santai";
+  const [jeda,         setJeda]         = useState(false);
+  /* Hitungan 3-2-1: pas buka set yang mode-nya Ujian, ganti ke Ujian, & lanjut dari jeda. */
+  const [hitung,       setHitung]       = useState(() =>
+    modeTimer === "ujian" && !isReview && !!level && (result.user_progress?.revealed?.length ?? 0) < result.questions.length);
+  const jalan = timerOn && !jeda && !hitung;
   const [detikSoal,    setDetikSoal]    = useState<Record<number, number>>(() => result.user_progress?.detik_soal ?? {});
   /* Patokan "jawaban sebelumnya" buat ngitung detik per soal (detik total set). */
   const tandaSoalRef = useRef(detikAwalRef.current);
@@ -964,6 +970,12 @@ function ResultView({ onReset, result, setResult, chatMsgs, setChatMsgs, isSaved
     if (modeTimer !== "ujian" || !rencana || isReview || isComplete || habisDitunjukRef.current) return;
     if (detikSekarang >= rencana.totalDetik) { habisDitunjukRef.current = true; setWaktuHabis(true); }
   }, [modeTimer, rencana, isReview, isComplete, detikSekarang]);
+  const gantiMode = (m: ModeTimer) => {
+    if (m === "santai") setJeda(false);
+    if (m === "ujian" && modeTimer !== "ujian" && rencana && !isComplete) { setJeda(false); setHitung(true); }
+    setModeTimer(m);
+  };
+  const lanjutDariJeda = () => { setJeda(false); setHitung(true); };
   const lompatKeSoal = (qi: number) => {
     setCatFilter("全部"); setReviewOnly(false);
     requestAnimationFrame(() => document.getElementById(`soal-${qi + 1}`)?.scrollIntoView({ behavior: "smooth", block: "start" }));
@@ -980,6 +992,7 @@ function ResultView({ onReset, result, setResult, chatMsgs, setChatMsgs, isSaved
       setAnswers({});
       setRevealed(new Set());
       setDetikSoal({});
+      setJeda(false);
       /* Ulang = waktu ikut mulai dari nol (biar tempo & mode Ujian adil). */
       detikAwalRef.current = 0; tandaSoalRef.current = 0; elapsedRef.current = 0;
       setElapsed(0);
@@ -1018,12 +1031,12 @@ function ResultView({ onReset, result, setResult, chatMsgs, setChatMsgs, isSaved
     return () => { document.body.style.overflow = lama; document.removeEventListener("keydown", esc); };
   }, [panelHp]);
 
-  /* Timer — hanya jalan saat timerOn = true */
+  /* Timer — cuma jalan kalau bukan Santai, gak dijeda, & gak lagi hitungan 3-2-1. */
   useEffect(() => {
-    if (!timerOn) return;
+    if (!jalan) return;
     const t = setInterval(() => setElapsed(s => s + 1), 1000);
     return () => clearInterval(t);
-  }, [timerOn]);
+  }, [jalan]);
 
   const saveNoteToCatatan = async (qi: number, q: AIResult["questions"][number]) => {
     if (savedNotes.has(qi) || savingNote === qi) return;
@@ -1325,7 +1338,8 @@ function ResultView({ onReset, result, setResult, chatMsgs, setChatMsgs, isSaved
 
           <div className="af-actions" data-tur="bs-sesi">
             {!isReview && (
-              <TimerSesi mode={modeTimer} onMode={setModeTimer} detik={detikSekarang} rencana={rencana} tempo={tempo} />
+              <TimerSesi mode={modeTimer} onMode={gantiMode} detik={detikSekarang} rencana={rencana} tempo={tempo}
+                jeda={jeda} onJeda={() => (jeda ? lanjutDariJeda() : setJeda(true))} />
             )}
             <button
               type="button"
@@ -2233,6 +2247,9 @@ function ResultView({ onReset, result, setResult, chatMsgs, setChatMsgs, isSaved
       )}
 
       {/* ── Konfirmasi sebelum jawaban dihapus ── */}
+      {jeda && <LayarJeda detik={detikSekarang} ujian={modeTimer === "ujian" && !!rencana} onLanjut={lanjutDariJeda} />}
+      {hitung && <HitungMulai onSelesai={() => setHitung(false)} />}
+
       {/* ── Mode Ujian: waktu habis ── */}
       {waktuHabis && (
         <>
