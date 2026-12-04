@@ -12,6 +12,9 @@ Masalah: tombol "Lanjut dari soal N" di `/latihan/set` cuma buka sesi
 (`/latihan/[id]` → `/analisis-foto?session=`), user harus scroll manual ke soal N. Capek.
 Fix: kirim nomor soal (mis. `?soal=N` atau `#soal-N`), player `analisis-foto`
 `scrollIntoView` ke soal pertama yang belum dijawab + highlight sebentar.
+Plus **navigasi nomor soal**: bar nomor (1 2 3 … N) nempel di atas/bawah layar,
+warna beda buat benar / salah / belum dijawab / soal sekarang. Tap nomor → langsung
+loncat ke soal itu. Di HP bisa digeser horizontal atau dibuka jadi grid.
 
 ## 2. Hapus / batasi Edit & Hapus soal buat user
 Modal "Edit Soal #N" (+ tombol hapus) di `src/app/analisis-foto/page.tsx`
