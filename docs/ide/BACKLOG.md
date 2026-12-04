@@ -25,6 +25,8 @@ Audit sisa emoji di UI (grep emoji di `src/`).
 
 ## 4. Fitur "Belum paham?" — lihat `2026-12-03-jelasin-lebih-mudah.md`
 
+## 6. XP → "Honix tumbuh" — lihat `2026-12-04-xp-honix-tumbuh.md`
+
 ## 5. HP (Safari iOS): halaman ke-refresh sendiri pas lagi scroll
 Bikin bete, apalagi pas lagi ngerjain soal (jawaban/posisi bisa ilang).
 Yang udah dicek:
