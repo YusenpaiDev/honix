@@ -10,6 +10,6 @@
 .rbk.gk-hal{min-height:100vh;display:grid;place-items:center;padding:24px 16px}
 .rbk .gk-kartu{max-width:440px;width:100%;text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px;padding:28px 24px 22px}
 
-/* 🔒 di tombol yang ngarah ke halaman latihan (link-nya dicegat → pop-up). */
+/* Ikon gembok (IkonHonix "gembok") di tombol yang ngarah ke halaman latihan (link-nya dicegat → pop-up). */
 body[data-terkunci="1"] a.btn:is([href^="/latihan/kotoba"],[href^="/latihan/kilat"],[href^="/analisis-foto"],[href^="/choukai/"],[href^="/progres/ulangan"],[href^="/penempatan"])::before,
-body[data-terkunci="1"] .gk-btn::before{content:"🔒";margin-right:6px;font-size:.9em}
+body[data-terkunci="1"] .gk-btn::before{content:"";display:inline-block;width:1em;height:1em;margin-right:6px;vertical-align:-.15em;flex-shrink:0;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='5' y='10.4' width='14' height='10' rx='2.6'/%3E%3Cpath d='M8.2 10.4V7.8a3.8 3.8 0 0 1 7.6 0v2.6M12 14.4v2.2'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='5' y='10.4' width='14' height='10' rx='2.6'/%3E%3Cpath d='M8.2 10.4V7.8a3.8 3.8 0 0 1 7.6 0v2.6M12 14.4v2.2'/%3E%3C/svg%3E") center/contain no-repeat}

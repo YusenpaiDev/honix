@@ -24,6 +24,7 @@ import { catatAktivitas } from "@/lib/aktivitas";
 import { JatahHabisInline, JatahHabisDialog } from "@/components/pembayaran/JatahHabis";
 import { HonixFinishDialog } from "@/components/honix/HonixFinishDialog";
 import { Honix } from "@/components/honix/Honix";
+import { IkonHonix, KotakIkon } from "@/components/ikon/IkonHonix";
 import { tambahXp, XP } from "@/lib/xp";
 import { bacaKuotaHabis, sisaWaktuReset, type KuotaHabis } from "@/lib/kuota-habis";
 
@@ -1031,7 +1032,7 @@ function ResultView({ onReset, result, setResult, chatMsgs, setChatMsgs, isSaved
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) { showToast("Login dulu", false); return; }
       const judul = q.question.slice(0, 60);
-      const isi = `❓ ${q.question}\n\n✅ Jawaban: Pilihan ${q.correct}\n\n💡 ${q.explanation}${q.why_wrong ? `\n\n❌ ${q.why_wrong}` : ""}${q.tip ? `\n\n🎯 ${q.tip}` : ""}`;
+      const isi = `Soal: ${q.question}\n\nJawaban: Pilihan ${q.correct}\n\nPembahasan: ${q.explanation}${q.why_wrong ? `\n\nKenapa yang lain salah: ${q.why_wrong}` : ""}${q.tip ? `\n\nTips: ${q.tip}` : ""}`;
       const { error } = await supabase.from("catatan").insert({
         user_id: user.id,
         judul,
@@ -1623,7 +1624,7 @@ function ResultView({ onReset, result, setResult, chatMsgs, setChatMsgs, isSaved
                     {!isRevealed && (
                       <>
                         <div className="qc-v2-hint" data-tur={tur("bs-jawaban")}>
-                          <span className="qc-hint-emoji">💪</span>
+                          <IkonHonix nama="akurasi" size={16} className="qc-hint-emoji" />
                           Pilih jawaban dulu sebelum lihat pembahasan
                         </div>
                         <button
@@ -1633,7 +1634,7 @@ function ResultView({ onReset, result, setResult, chatMsgs, setChatMsgs, isSaved
                           onClick={() => reveal(qi)}
                           disabled={!userAns}
                         >
-                          <span className="reveal-emoji">🔥</span>
+                          <IkonHonix nama="lampu" size={16} className="reveal-emoji" />
                           <span>LIHAT JAWABAN &amp; PEMBAHASAN</span>
                           <ChevronDown size={14} strokeWidth={2.4} />
                         </button>
@@ -2437,7 +2438,7 @@ function ResultView({ onReset, result, setResult, chatMsgs, setChatMsgs, isSaved
         <>
           <div className="af-modal-overlay" onClick={() => setKonfirmReset(false)} />
           <div className="af-modal af-complete" role="dialog" aria-modal="true">
-            <div className="af-complete-emoji">↺</div>
+            <div className="af-complete-emoji"><KotakIkon nama="ulang" size={56} /></div>
             <h2 className="af-complete-title">Ulang dari awal?</h2>
             <p className="af-complete-sub">
               {Object.keys(answers).length} jawaban kamu di sesi ini bakal dihapus dan soalnya balik kosong.
