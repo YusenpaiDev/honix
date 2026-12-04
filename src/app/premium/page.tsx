@@ -166,8 +166,11 @@ const FAQ = [
 const fmt = (n: number) => "Rp " + n.toLocaleString("id-ID");
 
 export default function Premium() {
-  /* Default Paket Ujian (HANDOFF-kurikulum §3): kurikulumnya nempel di paket ini. */
-  const [cycle, setCycle] = useState<Cycle>("yearly");
+  /* SEMENTARA default Bulanan: akun iPaymu belum terverifikasi → transaksi di atas
+     Rp150rb ditolak (UNVERIFIED_LIMIT_EXCEEDED), dan reviewer verifikasi iPaymu klik
+     pilihan bawaan (Paket Ujian Rp594rb) → "halaman pembayaran tidak muncul".
+     Balikin ke "yearly" (HANDOFF-kurikulum §3) setelah verifikasi lolos. */
+  const [cycle, setCycle] = useState<Cycle>("monthly");
   /* Dari kartu harga landing: /premium?paket=ujian|bulanan|lifetime → pilihan yang sama kebuka. */
   useEffect(() => {
     const paket = new URLSearchParams(window.location.search).get("paket");
